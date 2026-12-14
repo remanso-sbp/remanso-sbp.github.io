@@ -6,7 +6,7 @@
   "ai": { "binding": "AI" },
   "vars": {
     "ALLOWED_ORIGINS": "https://remanso-sbp.github.io",
-    "MODEL": "@cf/google/gemma-3-12b-it"
+    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   },
   "observability": { "enabled": false }
 }

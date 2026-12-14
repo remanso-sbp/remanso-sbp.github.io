@@ -1,6 +1,6 @@
 import { RULES, SUMMARY_RULES, MEMORY_RULES } from "./prompts.js";
 
-const DEFAULT_MODEL = "@cf/google/gemma-3-12b-it";
+const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 // Las instrucciones viven aquí, no en el navegador: así este endpoint solo sirve para Remanso.
 const MODES = {

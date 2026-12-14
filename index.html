@@ -338,7 +338,7 @@ const log = $("log"), empty = $("empty"), box = $("box"), sendBtn = $("send"), s
 const tail = $("tail"), sumBtn = $("sumBtn"), resetBtn = $("resetBtn"), liveStatus = $("status");
 
 /* Dirección del Worker de Cloudflare que genera las respuestas (se completa al desplegar). */
-const CHAT_ENDPOINT = "";
+const CHAT_ENDPOINT = "https://remanso-chat.remanso-app.workers.dev";
 
 function stripPrefix(text, prefix){
   return text.slice(prefix.length).replace(/^\s*---\s*/, "");
