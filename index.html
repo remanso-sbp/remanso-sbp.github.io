@@ -273,6 +273,13 @@ body:has(#splash) dialog{visibility:hidden}
 .g-dot{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;transition:transform .15s,background .2s}
 .g-dot[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);transform:scale(1.08)}
 .g-q{margin:14px 0 2px;font-weight:600}
+.g-sug{margin-top:2px}
+.g-sug .chip{min-height:36px;padding:0 14px;font-size:.875rem}
+.g-arena{position:relative;height:210px;border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.g-bub{position:absolute;width:64px;height:64px;border-radius:50%;border:1px solid var(--glow-b,#E9A84E);background:radial-gradient(circle at 35% 30%,rgba(233,168,78,.55),rgba(233,168,78,.12));color:var(--ink);font:inherit;font-size:1.25rem;animation:gFloat 4s ease-in-out infinite}
+.g-bub[aria-pressed="true"]{animation:none;background:var(--primary);color:var(--on-primary);border-color:var(--primary);transform:scale(.85)}
+@keyframes gFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.g-bub{animation:none}}
 .g-breath{width:132px;height:132px;border-radius:50%;margin:8px auto 4px;display:block;border:1px solid var(--glow-b,#E9A84E);background:radial-gradient(circle at 50% 40%,rgba(233,168,78,.35),rgba(233,168,78,.08));color:var(--ink);font:inherit;font-weight:500;padding:8px;line-height:1.25}
 .g-breath.go{animation:gBreath 10s ease-in-out}
 @keyframes gBreath{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -1197,10 +1204,10 @@ showQuestion();
 /* ---------- grounding ---------- */
 const STEPS = [
   { k: "write", n: 5, t: "Mira a tu alrededor. Nombra en voz baja 5 cosas que puedes ver. Si quieres, escríbelas aquí.", ph: "Algo que veo" },
-  { k: "chips", max: 4, t: "Toca 4 cosas, como tu ropa, la mesa, tus manos o el suelo. Marca cómo se sienten.", o: ["Suave", "Áspero", "Frío", "Tibio", "Duro", "Liso"] },
-  { k: "dots", n: 3, t: "Escucha 3 sonidos, aunque sean lejanos o muy suaves. Toca un círculo cada vez que notes uno.", lab: "Sonido" },
-  { k: "chips", max: 2, t: "Busca 2 olores. Si no encuentras, recuerda uno que te guste. Marca lo que notes.", o: ["Comida", "Café", "Lluvia", "Madera", "Jabón", "Flores", "Recordé uno"] },
-  { k: "chips", max: 1, t: "Nota 1 sabor en tu boca. ¿Cuál es?", o: ["Dulce", "Salado", "Amargo", "Ácido", "Nada en particular"] },
+  { k: "write", n: 4, t: "Toca 4 cosas, como tu ropa, la mesa, tus manos o el suelo. Escribe qué tocas y cómo se siente.", ph: "Toco… y se siente…", sug: ["suave", "áspero", "frío", "tibio", "duro", "liso"] },
+  { k: "bub", n: 3, t: "Escucha 3 sonidos, aunque sean lejanos o muy suaves. Atrapa una burbuja cada vez que notes uno." },
+  { k: "write", n: 2, t: "Busca 2 olores. Si no encuentras, recuerda uno que te guste. Escríbelos o elige.", ph: "Un olor", sug: ["comida", "café", "lluvia", "madera", "jabón", "flores"] },
+  { k: "write", n: 1, t: "Nota 1 sabor en tu boca, o escríbete una frase amable.", ph: "Un sabor o una frase amable", sug: ["dulce", "salado", "amargo", "ácido", "estoy a salvo"] },
   { k: "final", t: "Toma un respiro largo. Si quieres, hazlo con el círculo. Luego cuéntate cómo está tu cuerpo." }
 ];
 let gi = 0;
@@ -1234,6 +1241,22 @@ function renderGround(foco){
       });
       gIn.appendChild(inp);
     }
+    if(s.sug){
+      const sr = gEl("div", "g-chips g-sug");
+      s.sug.forEach(function(w){
+        const b = gEl("button", "chip", w); b.type = "button";
+        b.addEventListener("click", function(){
+          const ins = gIn.querySelectorAll(".g-in"); let k = -1;
+          for(let i = 0; i < ins.length; i++){ if(!ins[i].value.trim()){ k = i; break; } }
+          if(k < 0) k = ins.length - 1;
+          ins[k].value = ins[k].value.trim() ? ins[k].value.trim() + ", " + w : w;
+          a[k] = ins[k].value;
+          const h = gIn.querySelector(".g-hint"); if(h) h.replaceWith(gHint(s, a));
+        });
+        sr.appendChild(b);
+      });
+      gIn.appendChild(sr);
+    }
     gIn.appendChild(gHint(s, a));
     if(foco){ const f = gIn.querySelector(".g-in"); if(f) f.focus({ preventScroll: true }); }
   }else if(s.k === "chips"){
@@ -1250,16 +1273,23 @@ function renderGround(foco){
       row.appendChild(b);
     });
     gIn.appendChild(row); gIn.appendChild(gHint(s, a));
-  }else if(s.k === "dots"){
-    const row = gEl("div", "g-dots");
+  }else if(s.k === "bub"){
+    const arena = gEl("div", "g-arena");
+    const pos = [[12, 14], [58, 40], [26, 66]];
     for(let i = 0; i < s.n; i++){
-      const b = gEl("button", "g-dot", String(i + 1)); b.type = "button";
+      const b = gEl("button", "g-bub", a.indexOf(i) > -1 ? "♪" : ""); b.type = "button";
+      b.style.left = pos[i][0] + "%"; b.style.top = pos[i][1] + "%"; b.style.animationDelay = (i * 0.9) + "s";
       b.setAttribute("aria-pressed", a.indexOf(i) > -1 ? "true" : "false");
-      b.setAttribute("aria-label", s.lab + " " + (i + 1));
-      b.addEventListener("click", function(){ const j = a.indexOf(i); if(j > -1) a.splice(j, 1); else a.push(i); renderGround(); });
-      row.appendChild(b);
+      b.setAttribute("aria-label", "Sonido " + (i + 1));
+      b.addEventListener("click", function(){
+        if(a.indexOf(i) > -1) return;
+        a.push(i); b.setAttribute("aria-pressed", "true"); b.textContent = "♪";
+        if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+        const h = gIn.querySelector(".g-hint"); if(h) h.replaceWith(gHint(s, a));
+      });
+      arena.appendChild(b);
     }
-    gIn.appendChild(row); gIn.appendChild(gHint(s, a));
+    gIn.appendChild(arena); gIn.appendChild(gHint(s, a));
   }else{
     const orb = gEl("button", "g-breath", "Respirar conmigo"); orb.type = "button";
     const run = function(){
@@ -1279,6 +1309,10 @@ function renderGround(foco){
       row.appendChild(b);
     });
     gIn.appendChild(row);
+    const chg = gEl("input", "g-in"); chg.type = "text"; chg.maxLength = 80; chg.autocomplete = "off";
+    chg.placeholder = "Si quieres, escribe qué notas distinto"; chg.value = a[1] || ""; chg.setAttribute("aria-label", "Qué notas distinto");
+    chg.addEventListener("input", function(){ a[1] = chg.value; });
+    gIn.appendChild(chg);
     const parts = [];
     (gAns[0] || []).forEach(function(v){ if(v && v.trim()) parts.push(v.trim()); });
     if(parts.length) gIn.appendChild(gEl("p", "g-sum", "Esto fue lo que viste: " + parts.join(", ") + "."));
