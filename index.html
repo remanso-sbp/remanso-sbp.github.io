@@ -225,6 +225,9 @@ body:has(#splash) dialog{visibility:hidden}
 .sep{border:0;border-top:1px solid var(--line);margin:18px 0 6px}
 #jobQ{font-size:16px}
 #menuDlg .dd{margin:0 0 4px}
+#menuDlg .ctry{display:block;margin:18px 0 0}
+#menuDlg .ctry .fld{display:block;margin:0 0 6px}
+#menuDlg .geo{margin:8px 0 0}
 .menu-item{display:block;width:100%;min-height:48px;padding:0 4px;background:none;border:none;color:var(--ink);font-weight:500;text-align:left}
 .terms p{font-size:.95rem;line-height:1.5}
 #menuDlg{margin:0 0 0 auto;height:100%;max-height:100%;width:min(86vw,340px);border-radius:22px 0 0 22px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:sheetIn .26s ease both}
@@ -467,6 +470,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     <div class="dd-pop" id="jobPop" hidden><input type="text" class="dd-q" id="jobQ" placeholder="Escribe para buscar" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar ocupación"><ul class="dd-list" id="jobList" role="listbox" aria-labelledby="jobLbl"></ul></div>
   </div>
   <p class="small" style="margin-top:8px">Ayuda a Remanso a entender mejor tu día a día. Se guarda solo en este dispositivo.</p>
+  <div id="menuCountry"></div>
   <hr class="sep">
   <button class="menu-item" id="aboutBtn" type="button">Cómo funciona</button>
   <button class="menu-item" id="termsBtn" type="button">Términos y condiciones</button>
@@ -573,7 +577,7 @@ function crisisHTML(){
     });
     html += '</ul>';
   } else {
-    html += '<ul class="lines"><li><span class="num">112 · 911</span><span class="desc">Número de emergencias. Elige tu país abajo para ver los números de tu zona.</span></li></ul>';
+    html += '<ul class="lines"><li><span class="num">112 · 911</span><span class="desc">Número de emergencias. Elige tu país en el menú para ver los números de tu zona.</span></li></ul>';
   }
   html += '<p class="small">Más líneas de ayuda en el mundo en <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>. '
    + 'Si puedes, avisa a alguien cercano para que esté contigo.</p>';
@@ -583,7 +587,7 @@ function paisSelectorHTML(){
   const act = paisAyuda && AYUDA[paisAyuda] ? AYUDA[paisAyuda].n : "Otro país o no lo sé";
   let o = '<li role="option" tabindex="-1" data-v=""' + (paisAyuda ? '' : ' aria-selected="true"') + '>Otro país o no lo sé</li>';
   AYUDA_ORDEN.forEach(function(k){ o += '<li role="option" tabindex="-1" data-v="' + k + '"' + (k === paisAyuda ? ' aria-selected="true"' : '') + '>' + AYUDA[k].n + '</li>'; });
-  return '<div class="ctry"><span id="ctryLbl">País</span><div class="dd">'
+  return '<div class="ctry"><span class="fld" id="ctryLbl">Tu país</span><div class="dd">'
     + '<button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ctryLbl ddBtn"><span>' + act + '</span>'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
     + '<div class="dd-pop" id="ddPop" hidden><input type="text" class="dd-q" id="ddQ" placeholder="Escribe para buscar" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar país">'
@@ -592,7 +596,7 @@ function paisSelectorHTML(){
 function elegirPais(v){
   if(v && AYUDA[v]){ paisAyuda = v; try{ localStorage.setItem("remanso_country", v); }catch(e){} }
   else { paisAyuda = null; try{ localStorage.removeItem("remanso_country"); }catch(e){} }
-  paisElegido = true; renderAyuda(); const s = $("ddBtn"); if(s) s.focus();
+  paisElegido = true; renderPais(); const s = $("ddBtn"); if(s) s.focus(); if(!$("panel-stats").hidden) renderStats();
 }
 function iniciarDesplegable(){
   const btn = $("ddBtn"), pop = $("ddPop"), list = $("ddList"), q = $("ddQ"), none = $("ddNone"); if(!btn || !pop || !list || !q) return;
@@ -1433,17 +1437,22 @@ function usarUbicacion(){
     const u = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + encodeURIComponent(pos.coords.latitude.toFixed(2)) + "&longitude=" + encodeURIComponent(pos.coords.longitude.toFixed(2)) + "&localityLanguage=es";
     fetch(u).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       const c = j && j.countryCode ? String(j.countryCode).toUpperCase() : "";
-      if(c && AYUDA[c]){ paisAyuda = c; paisElegido = true; try{ localStorage.setItem("remanso_country", c); }catch(e){} renderAyuda(); }
+      if(c && AYUDA[c]){ paisAyuda = c; paisElegido = true; try{ localStorage.setItem("remanso_country", c); }catch(e){} renderPais(); if(!$("panel-stats").hidden) renderStats(); }
       else { btn.disabled = false; st.textContent = c ? "Detecté tu país, pero aún no tengo líneas verificadas para él. Mira findahelpline.com o llama al número de emergencias local." : "No pude saber tu país. Elígelo en la lista."; }
     }).catch(function(){ btn.disabled = false; st.textContent = "No pude saber tu país. Elígelo en la lista."; });
   }, function(){ btn.disabled = false; st.textContent = "No tengo permiso para ver tu ubicación. Elige tu país en la lista."; }, { timeout: 10000, maximumAge: 600000 });
 }
-function renderAyuda(){
-  $("crisisBody").innerHTML = paisSelectorHTML()
-    + '<div class="geo"><button class="link" id="geoBtn" type="button">Usar mi ubicación</button><span class="small" id="geoMsg" aria-live="polite">Solo se usa al tocar. Se envía una ubicación aproximada a un servicio externo para saber el país y no se guarda.</span></div>'
-    + '<div class="crisis">' + crisisHTML() + '</div>';
+function renderPais(){
+  const box = $("menuCountry"); if(!box) return;
+  box.innerHTML = paisSelectorHTML()
+    + '<div class="geo"><button class="link" id="geoBtn" type="button">Usar mi ubicación</button><span class="small" id="geoMsg" aria-live="polite">Solo se usa al tocar. Se envía una ubicación aproximada a un servicio externo para saber el país y no se guarda.</span></div>';
   $("geoBtn").addEventListener("click", usarUbicacion);
   iniciarDesplegable();
+}
+function renderAyuda(){
+  $("crisisBody").innerHTML = '<div class="crisis">' + crisisHTML() + '</div>'
+    + '<p class="small"><button class="link" id="ctryChange" type="button">Cambiar mi país</button></p>';
+  $("ctryChange").addEventListener("click", function(){ crisisDlg.close(); renderPais(); openDialog(menuDlg); });
 }
 $("helpBtn").addEventListener("click", function(){
   try{ menuDlg.close(); }catch(e){}
@@ -1474,7 +1483,7 @@ function guardarNombre(v){
   try{ if(userName) localStorage.setItem("remanso_name", userName); else localStorage.removeItem("remanso_name"); }catch(e){}
   aplicarNombre();
 }
-$("menuBtn").addEventListener("click", function(){ nameIn.value = userName; aplicarNombre(); openDialog(menuDlg); });
+$("menuBtn").addEventListener("click", function(){ nameIn.value = userName; aplicarNombre(); renderPais(); openDialog(menuDlg); });
 nameIn.addEventListener("input", function(){ guardarNombre(nameIn.value); });
 nameIn.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); guardarNombre(nameIn.value); menuDlg.close(); } });
 nameClear.addEventListener("click", function(){ nameIn.value = ""; guardarNombre(""); menuDlg.close(); });
@@ -1514,7 +1523,7 @@ try{ userJob = limpiarNombre(localStorage.getItem("remanso_job")).slice(0, 40); 
   function elegir(v){
     userJob = limpiarNombre(v).slice(0, 40);
     try{ if(userJob) localStorage.setItem("remanso_job", userJob); else localStorage.removeItem("remanso_job"); }catch(e){}
-    pintar(); cerrar(true);
+    pintar(); cerrar(true); if(!$("panel-stats").hidden) renderStats();
   }
   btn.addEventListener("click", function(){ pop.hidden ? abrir() : cerrar(false); });
   q.addEventListener("input", filtrar);
@@ -1666,27 +1675,49 @@ function renderItem(it){
   window.addEventListener("resize", fit); fit();
 })();
 /* ---------- datos ---------- */
-const ST_BLS_JOBS = {n:"12,9 trabajos",t:"es lo que en promedio tuvo una persona entre los 18 y los 58 años, y 5,6 de ellos fueron antes de los 25. Cambiar de trabajo o de rumbo es lo normal, no una señal de que algo anda mal contigo.",s:"Oficina de Estadísticas Laborales de EE. UU. (BLS), 2025"};
-const ST_BLS_END = {n:"21% y 56%",t:"De los trabajos que alguien empieza entre los 45 y los 54 años, el 21% termina antes de un año y el 56% antes de cinco. Los cambios siguen ocurriendo a cualquier edad.",s:"BLS, 2025"};
+const ST_BLS_JOBS = {n:"12,9 trabajos",t:"es lo que en promedio tuvo una persona en Estados Unidos entre los 18 y los 58 años, y 5,6 de ellos fueron antes de los 25. Cambiar de trabajo o de rumbo es lo normal, no una señal de que algo anda mal contigo.",s:"Oficina de Estadísticas Laborales de EE. UU. (BLS), 2025"};
+const ST_BLS_END = {n:"21% y 56%",t:"En Estados Unidos, de los trabajos que alguien empieza entre los 45 y los 54 años, el 21% termina antes de un año y el 56% antes de cinco. Los cambios siguen ocurriendo a cualquier edad.",s:"BLS, 2025"};
 const ST_SANDERS = {n:"62 años",t:"tenía Harland Sanders cuando empezó a franquiciar su pollo frito. Antes pasó por muchos trabajos y negocios que no resultaron, y el éxito le llegó muy tarde.",s:"AP vía Business Insider; History.com"};
 const ST_GENERAL = [
   {n:"359 millones",t:"de personas vivían con un trastorno de ansiedad en 2021, el más común de los trastornos mentales. Sentir ansiedad no te hace raro ni débil, y hay tratamientos muy eficaces.",s:"Organización Mundial de la Salud, 2025"},
   {n:"1 de cada 7",t:"personas en el mundo vive con algún trastorno mental. Lo que sientes es más compartido de lo que parece, aunque casi nadie lo cuente.",s:"Organización Mundial de la Salud, 2025"}
 ];
+const ST_EU = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"];
+const ST_JOBS_YOUNG = {n:"5,6 trabajos",t:"es el promedio que una persona tuvo en Estados Unidos entre los 18 y los 24 años. Tu primer camino no tiene por qué ser el definitivo.",s:"BLS, 2025"};
+function uniItems(cc){
+  const r = [];
+  if(cc === "CL"){
+    r.push({bars:[["Lo que dice la malla",10.1],["Lo que dura en la práctica",13.1]],t:"En Chile, la duración real promedio de las carreras supera por unos 3 semestres a la de la malla. Eso es cerca de 5 años frente a 6,5. Tomarte más tiempo es lo habitual.",s:"SIES (Mineduc), datos de 2022, vía Ranking de Universidades de La Tercera"});
+    r.push({n:"16%",t:"de quienes entran a la educación superior en Chile termina dentro de la duración que marca la malla. El promedio de la OCDE es 39%. Atrasarte no es un fracaso personal.",s:"OCDE, Education at a Glance 2019"});
+    r.push({n:"2 semestres",t:"más de lo previsto demoró, en promedio, quien se tituló de pregrado en Chile.",s:"Informe SIES 2024 (Mineduc)"});
+  } else if(cc === "AR"){
+    r.push({bars:[["Lo que dice el plan de estudios",5,"años"],["Lo que tardan en promedio",9,"años"]],t:"En Argentina, una carrera de unos 5 años suele terminar tomando cerca de 9. Tardarte más es lo común, no una falla tuya.",s:"Secretaría de Políticas Universitarias (SPU), vía Perfil y Diario de Cuyo"});
+    r.push({n:"29,6%",t:"de los estudiantes universitarios argentinos egresa en el tiempo teórico previsto. Siete de cada diez tardan más.",s:"Secretaría de Políticas Universitarias (SPU)"});
+  } else if(cc === "ES"){
+    r.push({n:"40,8%",t:"de quienes cursan un grado de cuatro años en España se titula en esos cuatro años. Casi seis de cada diez tardan más, y es lo habitual.",s:"Fundación CYD, 2024"});
+    r.push({n:"71%",t:"de quienes empiezan un grado en España se titula como máximo tres años después de la duración teórica, por encima del promedio de la OCDE.",s:"OCDE, Panorama de la Educación 2022 (Ministerio de Educación de España)"});
+  } else {
+    r.push({n:"39%",t:"de quienes estudian en la educación superior de los países de la OCDE termina dentro de la duración que marca el programa, y el 67% lo logra con tres años más. Tomarse más tiempo es habitual en muchos países.",s:"OCDE, Education at a Glance 2019"});
+  }
+  r.push(Object.assign({},ST_JOBS_YOUNG));
+  return r;
+}
+function ownItems(cc){
+  const r = [];
+  if(cc === "CL") r.push({n:"71% a 78%",t:"de las empresas nuevas en Chile seguía activa cinco años después, según la cohorte. Muchas se detienen en el camino, y aun así la mayoría resiste.",s:"CIES-UDD con datos del SII, 2026"});
+  else if(ST_EU.indexOf(cc) >= 0) r.push({n:"45%",t:"de las empresas nacidas en 2013 en la Unión Europea seguía activa cinco años después, y 8 de cada 10 superan el primer año. Que un negocio no continúe es muy frecuente.",s:"Eurostat"});
+  else r.push({n:"1 de cada 5",t:"negocios nuevos cierra durante su primer año en Estados Unidos, y cerca de la mitad ya cerró al cumplir cinco. Si algo no sale como esperabas, le pasa a mucha gente.",s:"BLS, Business Employment Dynamics (EE. UU.)"});
+  r.push({n:"1923",t:"Laugh-O-Gram, el primer estudio de Walt Disney, quebró. Se fue a Los Ángeles con unos 40 dólares y volvió a empezar junto a su hermano Roy.",s:"Biography.com; SlashFilm"});
+  r.push({n:"3 intentos",t:"necesitó Henry Ford. Su primera empresa de autos, la Detroit Automobile Company, se disolvió en 1901 porque los inversionistas se impacientaron. Recién con otro socio nació la Ford Motor Company.",s:"Entrepreneur.com"});
+  r.push({n:"1ª dulcería",t:"fracasó para Milton Hershey en Filadelfia. Aprendió en Denver a hacer caramelos con leche fresca y terminó fundando la empresa de chocolates que lleva su apellido.",s:"Entrepreneur.com"});
+  r.push({note:"No son la regla, porque la mayoría de los negocios no se convierte en una gran empresa. Lo que muestran es que equivocarse una vez no cierra el camino."});
+  return r;
+}
 const ST_GROUPS = {
-  uni:{h:"Para quienes estudian", items:[
-    {bars:[["Lo que dice la malla",10.1],["Lo que dura en la práctica",13.1]],t:"En Chile, la duración real promedio de las carreras supera por unos 3 semestres a la de la malla. Eso es cerca de 5 años frente a 6,5. Tomarte más tiempo es lo habitual.",s:"SIES (Mineduc), datos de 2022, vía Ranking de Universidades de La Tercera"},
-    {n:"16%",t:"de quienes entran a la educación superior en Chile termina dentro de la duración que marca la malla. El promedio de la OCDE es 39%. Atrasarte no es un fracaso personal.",s:"OCDE, Education at a Glance 2019"},
-    {n:"2 semestres",t:"más de lo previsto demoró, en promedio, quien se tituló de pregrado en Chile.",s:"Informe SIES 2024 (Mineduc)"},
-    {n:"5,6 trabajos",t:"es el promedio que una persona tuvo entre los 18 y los 24 años. Tu primer camino no tiene por qué ser el definitivo.",s:"BLS, 2025"}]},
+  uni:{h:"Para quienes estudian", f:uniItems},
   school:{h:"Para quienes están en el colegio", items:[
-    {n:"5,6 trabajos",t:"es el promedio que una persona tuvo entre los 18 y los 24 años, y 12,9 en toda su vida laboral. No tienes que tener todo resuelto ahora.",s:"BLS, 2025"}]},
-  own:{h:"Para quienes trabajan por cuenta propia", items:[
-    {n:"1 de cada 5",t:"negocios nuevos cierra durante su primer año, y cerca de la mitad ya cerró al cumplir cinco. Si algo no sale como esperabas, le pasa a mucha gente.",s:"BLS, Business Employment Dynamics (EE. UU.)"},
-    {n:"1923",t:"Laugh-O-Gram, el primer estudio de Walt Disney, quebró. Se fue a Los Ángeles con unos 40 dólares y volvió a empezar junto a su hermano Roy.",s:"Biography.com; SlashFilm"},
-    {n:"3 intentos",t:"necesitó Henry Ford. Su primera empresa de autos, la Detroit Automobile Company, se disolvió en 1901 porque los inversionistas se impacientaron. Recién con otro socio nació la Ford Motor Company.",s:"Entrepreneur.com"},
-    {n:"1ª dulcería",t:"fracasó para Milton Hershey en Filadelfia. Aprendió en Denver a hacer caramelos con leche fresca y terminó fundando la empresa de chocolates que lleva su apellido.",s:"Entrepreneur.com"},
-    {note:"No son la regla, porque la mayoría de los negocios no se convierte en una gran empresa. Lo que muestran es que equivocarse una vez no cierra el camino."}]},
+    {n:"5,6 trabajos",t:"es el promedio que una persona tuvo en Estados Unidos entre los 18 y los 24 años, y 12,9 en toda su vida laboral. No tienes que tener todo resuelto ahora.",s:"BLS, 2025"}]},
+  own:{h:"Para quienes trabajan por cuenta propia", f:ownItems},
   jobless:{h:"Para quienes buscan trabajo", items:[Object.assign({},ST_BLS_JOBS),Object.assign({},ST_BLS_END),Object.assign({},ST_SANDERS)]},
   work:{h:"Para quienes trabajan", items:[Object.assign({},ST_BLS_JOBS),Object.assign({},ST_BLS_END)]},
   retired:{h:"Para quienes ya se jubilaron", items:[Object.assign({},ST_SANDERS)]},
@@ -1705,13 +1736,13 @@ function jobGroup(j){
 }
 function renderStats(){
   const who = $("statsWho"), list = $("statsList");
-  const g = jobGroup(userJob), grp = ST_GROUPS[g];
+  const g = jobGroup(userJob), grp = ST_GROUPS[g], cc = paisAyuda || "";
   who.textContent = "";
   if(userJob){
     who.appendChild(document.createTextNode("Datos para: "));
     const b = document.createElement("strong"); b.textContent = userJob; who.appendChild(b);
-    who.appendChild(document.createTextNode(" "));
-  } else who.appendChild(document.createTextNode("Elige tu ocupación para ver datos pensados para ti. "));
+    who.appendChild(document.createTextNode(AYUDA[cc] ? " en " + AYUDA[cc].n + ". " : ". "));
+  } else who.appendChild(document.createTextNode(AYUDA[cc] ? "Estás viendo datos para " + AYUDA[cc].n + ". Elige tu ocupación para verlos más pensados para ti. " : "Elige tu ocupación y tu país para ver datos pensados para ti. "));
   const ed = document.createElement("button"); ed.type = "button"; ed.textContent = userJob ? "Cambiar" : "Elegir";
   ed.addEventListener("click", function(){ $("menuBtn").click(); });
   who.appendChild(ed);
@@ -1724,7 +1755,7 @@ function renderStats(){
       const mx = Math.max.apply(null, it.bars.map(function(b){ return b[1]; }));
       it.bars.forEach(function(b, i){
         const r = el("div", "st-row"); r.appendChild(el("span", "", b[0]));
-        r.appendChild(el("b", "", String(b[1]).replace(".", ",") + " semestres"));
+        r.appendChild(el("b", "", String(b[1]).replace(".", ",") + " " + (b[2] || "semestres")));
         const bar = el("div", "st-bar"), f = el("i", i === 0 ? "alt" : ""); f.style.width = (b[1] / mx * 100) + "%"; bar.appendChild(f);
         c.appendChild(r); c.appendChild(bar);
       });
@@ -1733,7 +1764,8 @@ function renderStats(){
     c.appendChild(el("p", "st-s", "Fuente: " + it.s));
     return c;
   }
-  if(grp && grp.items.length){ list.appendChild(el("p", "st-h", grp.h)); grp.items.forEach(function(it){ list.appendChild(card(it)); }); }
+  const items = grp ? (grp.f ? grp.f(cc) : grp.items) : [];
+  if(items.length){ list.appendChild(el("p", "st-h", grp.h)); items.forEach(function(it){ list.appendChild(card(it)); }); }
   list.appendChild(el("p", "st-h", "Para cualquier persona"));
   ST_GENERAL.forEach(function(it){ list.appendChild(card(it)); });
 }
