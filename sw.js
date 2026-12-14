@@ -1,4 +1,4 @@
-const VERSION = "remanso-v35";
+const VERSION = "remanso-v36";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon.svg", "./favicon-32.png"];
 
 self.addEventListener("install", (e) => {
