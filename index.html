@@ -274,6 +274,7 @@ body:has(#splash) dialog{visibility:hidden}
 .g-dot[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);transform:scale(1.08)}
 .g-q{margin:14px 0 2px;font-weight:600}
 .g-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn.g-act{background:#6FD6C9;border-color:#6FD6C9;color:#0B2326}
 .g-sug{margin-top:2px}
 .g-sug .chip{min-height:36px;padding:0 14px;font-size:.875rem}
 .g-arena{position:relative;height:210px;border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
@@ -1308,12 +1309,15 @@ function renderGround(foco){
         "Aún tenso": "Gracias por decirlo. Prueba una respiración guiada, repite el ejercicio o cuéntaselo a Remanso."
       }[r];
       gIn.appendChild(gEl("p", "g-sum", msg));
+      const acts = gEl("div", "g-acts");
       if(r !== "Más calmo"){
-        const acts = gEl("div", "g-acts");
-        const br = gEl("button", "btn", "Ir a Respirar"); br.type = "button";
+        const br = gEl("button", "btn g-act", "Ir a Respirar"); br.type = "button";
         br.addEventListener("click", function(){ switchTab("breath"); });
-        acts.appendChild(br); gIn.appendChild(acts);
+        acts.appendChild(br);
       }
+      const tk = gEl("button", "btn g-act", "Contarlo en la conversación"); tk.type = "button";
+      tk.addEventListener("click", function(){ gTalk.click(); });
+      acts.appendChild(tk); gIn.appendChild(acts);
     }
   }
   Array.prototype.forEach.call(gProg.children, function(el, i){ el.className = i <= gi ? "on" : ""; });
@@ -1321,7 +1325,7 @@ function renderGround(foco){
   gBack.hidden = gi === 0;
   gNext.textContent = last ? "Repetir" : "Siguiente";
   gNext.disabled = false;
-  gTalk.hidden = !(last && (gAns[STEPS.length - 1] || [])[0]);
+  gTalk.hidden = true;
 }
 gNext.addEventListener("click", function(){
   if(gi === STEPS.length - 1){ gi = 0; gAns.length = 0; } else gi++;
