@@ -80,7 +80,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
 
-#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:720px;margin:0 auto;display:flex;flex-direction:column;min-height:0}
+#app{overflow:hidden;position:fixed;top:0;bottom:0;left:0;right:0;max-width:720px;margin:0 auto;display:flex;flex-direction:column;min-height:0}
 
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px 18px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--bg) 70%,#000)}
@@ -1695,8 +1695,14 @@ function renderItem(it){
     if(vv && vv.height < innerHeight - 120){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
     else{ app.style.bottom = ""; app.style.top = ""; app.style.height = ""; }
   }
-  if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
-  window.addEventListener("resize", fit); fit();
+  /* iOS desplaza el contenedor al abrir el teclado y deja el encabezado fuera de la vista: se vuelve a poner arriba. */
+  function reset(){ app.scrollTop = 0; app.scrollLeft = 0; window.scrollTo(0, 0); }
+  function sostener(){ const t0 = Date.now(); (function paso(){ reset(); fit(); if(Date.now() - t0 < 900) requestAnimationFrame(paso); })(); }
+  app.addEventListener("scroll", reset);
+  document.addEventListener("focusin", sostener);
+  document.addEventListener("focusout", function(){ setTimeout(function(){ reset(); fit(); }, 120); });
+  if(vv){ vv.addEventListener("resize", function(){ fit(); reset(); }); vv.addEventListener("scroll", function(){ reset(); fit(); }); }
+  window.addEventListener("resize", fit); window.addEventListener("scroll", function(){ if(window.scrollY) reset(); }); fit();
 })();
 /* ---------- datos ---------- */
 const ST_BLS_JOBS = {n:"12,9 trabajos",t:"es lo que en promedio tuvo una persona en Estados Unidos entre los 18 y los 58 años, y 5,6 de ellos fueron antes de los 25. Cambiar de trabajo o de rumbo es lo normal, no una señal de que algo anda mal contigo.",s:"Oficina de Estadísticas Laborales de EE. UU. (BLS), 2025"};
