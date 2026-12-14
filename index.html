@@ -268,7 +268,15 @@ body:has(#splash) dialog{visibility:hidden}
 .g-in:focus{outline:none;border-color:var(--glow-b,#E9A84E)}
 .g-hint{margin:2px 2px 0;font-size:.85rem;color:var(--muted);min-height:1.2em}
 .g-sum{margin:0;color:var(--muted)}
-.btn:disabled{opacity:.45;cursor:default}
+.g-chips{display:flex;flex-wrap:wrap;gap:8px}
+.g-dots{display:flex;gap:14px;margin:6px 0}
+.g-dot{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;transition:transform .15s,background .2s}
+.g-dot[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);transform:scale(1.08)}
+.g-q{margin:14px 0 2px;font-weight:600}
+.g-breath{width:132px;height:132px;border-radius:50%;margin:8px auto 4px;display:block;border:1px solid var(--glow-b,#E9A84E);background:radial-gradient(circle at 50% 40%,rgba(233,168,78,.35),rgba(233,168,78,.08));color:var(--ink);font:inherit;font-weight:500;padding:8px;line-height:1.25}
+.g-breath.go{animation:gBreath 10s ease-in-out}
+@keyframes gBreath{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.g-breath.go{animation:none}.g-dot{transition:none}}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -1188,68 +1196,107 @@ showQuestion();
 
 /* ---------- grounding ---------- */
 const STEPS = [
-  { n: 5, t: "Mira a tu alrededor. Nombra en voz baja 5 cosas que puedes ver y escríbelas aquí.", ph: "Algo que veo" },
-  { n: 4, t: "Toca 4 cosas, como tu ropa, la mesa, tus manos o el suelo. Escribe cómo se sienten.", ph: "Algo que toco" },
-  { n: 3, t: "Escucha 3 sonidos, aunque sean lejanos o muy suaves. Escríbelos.", ph: "Un sonido" },
-  { n: 2, t: "Busca 2 olores. Si no encuentras, recuerda uno que te guste. Escríbelos.", ph: "Un olor" },
-  { n: 1, t: "Nota 1 sabor en tu boca, o escríbete una frase amable.", ph: "Un sabor o una frase amable" },
-  { n: 0, t: "Toma un respiro largo. ¿Qué cambió en tu cuerpo desde que empezaste?" }
+  { k: "write", n: 5, t: "Mira a tu alrededor. Nombra en voz baja 5 cosas que puedes ver. Si quieres, escríbelas aquí.", ph: "Algo que veo" },
+  { k: "chips", max: 4, t: "Toca 4 cosas, como tu ropa, la mesa, tus manos o el suelo. Marca cómo se sienten.", o: ["Suave", "Áspero", "Frío", "Tibio", "Duro", "Liso"] },
+  { k: "dots", n: 3, t: "Escucha 3 sonidos, aunque sean lejanos o muy suaves. Toca un círculo cada vez que notes uno.", lab: "Sonido" },
+  { k: "chips", max: 2, t: "Busca 2 olores. Si no encuentras, recuerda uno que te guste. Marca lo que notes.", o: ["Comida", "Café", "Lluvia", "Madera", "Jabón", "Flores", "Recordé uno"] },
+  { k: "chips", max: 1, t: "Nota 1 sabor en tu boca. ¿Cuál es?", o: ["Dulce", "Salado", "Amargo", "Ácido", "Nada en particular"] },
+  { k: "final", t: "Toma un respiro largo. Si quieres, hazlo con el círculo. Luego cuéntate cómo está tu cuerpo." }
 ];
 let gi = 0;
 const gAns = [];
 const gStep = $("groundStep"), gIn = $("groundInputs"), gProg = $("groundProgress"), gBack = $("groundBack"), gNext = $("groundNext"), gTalk = $("groundTalk");
 STEPS.forEach(function(){ gProg.appendChild(document.createElement("i")); });
-function gFaltan(){
-  const s = STEPS[gi]; if(!s.n) return 0;
-  const a = gAns[gi] || []; let f = 0;
-  for(let i = 0; i < s.n; i++){ if(!(a[i] || "").trim()) f++; }
-  return f;
-}
-function gEstado(){
-  const f = gFaltan(); gNext.disabled = f > 0;
-  const h = $("groundHint"); if(h) h.textContent = f > 0 ? (f === 1 ? "Te falta 1 por escribir para continuar." : "Te faltan " + f + " por escribir para continuar.") : "";
+function gEl(tag, cls, txt){ const e = document.createElement(tag); if(cls) e.className = cls; if(txt) e.textContent = txt; return e; }
+function gHint(s, a){
+  const h = gEl("p", "g-hint");
+  const c = s.k === "write" ? a.filter(function(v){ return v && v.trim(); }).length : a.length;
+  const tot = s.n || s.max;
+  h.textContent = c ? (c + " de " + tot + ". Puedes seguir cuando quieras.") : "Es opcional. Puedes seguir cuando quieras.";
+  return h;
 }
 function renderGround(foco){
   const s = STEPS[gi];
   gStep.textContent = s.t;
   gIn.textContent = "";
-  if(s.n){
-    const a = gAns[gi] = gAns[gi] || [];
+  const a = gAns[gi] = gAns[gi] || [];
+  if(s.k === "write"){
     for(let i = 0; i < s.n; i++){
-      const inp = document.createElement("input");
-      inp.type = "text"; inp.className = "g-in"; inp.maxLength = 60; inp.autocomplete = "off";
+      const inp = gEl("input", "g-in");
+      inp.type = "text"; inp.maxLength = 60; inp.autocomplete = "off";
       inp.placeholder = (i + 1) + ". " + s.ph; inp.value = a[i] || ""; inp.setAttribute("aria-label", s.ph + " " + (i + 1));
-      inp.addEventListener("input", function(){ a[i] = inp.value; gEstado(); });
+      inp.addEventListener("input", function(){ a[i] = inp.value; const h = gIn.querySelector(".g-hint"); if(h) h.replaceWith(gHint(s, a)); });
       inp.addEventListener("keydown", function(e){
         if(e.key !== "Enter") return;
         e.preventDefault();
         const nx = gIn.querySelectorAll(".g-in")[i + 1];
-        if(nx) nx.focus(); else if(gFaltan() === 0) gNext.click();
+        if(nx) nx.focus(); else gNext.click();
       });
       gIn.appendChild(inp);
     }
-    const h = document.createElement("p"); h.className = "g-hint"; h.id = "groundHint"; h.setAttribute("aria-live", "polite"); gIn.appendChild(h);
-    if(foco){ const first = gIn.querySelector(".g-in"); if(first) first.focus({ preventScroll: true }); }
+    gIn.appendChild(gHint(s, a));
+    if(foco){ const f = gIn.querySelector(".g-in"); if(f) f.focus({ preventScroll: true }); }
+  }else if(s.k === "chips"){
+    const row = gEl("div", "g-chips");
+    s.o.forEach(function(name){
+      const b = gEl("button", "chip", name); b.type = "button";
+      b.setAttribute("aria-pressed", a.indexOf(name) > -1 ? "true" : "false");
+      b.addEventListener("click", function(){
+        const j = a.indexOf(name);
+        if(j > -1) a.splice(j, 1);
+        else{ if(s.max === 1) a.length = 0; else if(a.length >= s.max) a.shift(); a.push(name); }
+        renderGround();
+      });
+      row.appendChild(b);
+    });
+    gIn.appendChild(row); gIn.appendChild(gHint(s, a));
+  }else if(s.k === "dots"){
+    const row = gEl("div", "g-dots");
+    for(let i = 0; i < s.n; i++){
+      const b = gEl("button", "g-dot", String(i + 1)); b.type = "button";
+      b.setAttribute("aria-pressed", a.indexOf(i) > -1 ? "true" : "false");
+      b.setAttribute("aria-label", s.lab + " " + (i + 1));
+      b.addEventListener("click", function(){ const j = a.indexOf(i); if(j > -1) a.splice(j, 1); else a.push(i); renderGround(); });
+      row.appendChild(b);
+    }
+    gIn.appendChild(row); gIn.appendChild(gHint(s, a));
   }else{
-    const todo = [];
-    gAns.forEach(function(a){ (a || []).forEach(function(v){ if(v && v.trim()) todo.push(v.trim()); }); });
-    if(todo.length){ const p = document.createElement("p"); p.className = "g-sum"; p.textContent = "Esto fue lo que notaste: " + todo.join(", ") + "."; gIn.appendChild(p); }
+    const orb = gEl("button", "g-breath", "Respirar conmigo"); orb.type = "button";
+    const run = function(){
+      if(orb.dataset.on) return; orb.dataset.on = "1";
+      orb.classList.add("go"); orb.textContent = "Inhala…";
+      setTimeout(function(){ orb.textContent = "Exhala despacio…"; }, 4000);
+      setTimeout(function(){ orb.classList.remove("go"); orb.textContent = "Respirar otra vez"; delete orb.dataset.on; }, 10000);
+    };
+    orb.addEventListener("click", run);
+    gIn.appendChild(orb);
+    gIn.appendChild(gEl("p", "g-q", "¿Cómo está tu cuerpo ahora?"));
+    const row = gEl("div", "g-chips");
+    ["Más calmo", "Igual", "Aún tenso"].forEach(function(name){
+      const b = gEl("button", "chip", name); b.type = "button";
+      b.setAttribute("aria-pressed", a[0] === name ? "true" : "false");
+      b.addEventListener("click", function(){ a[0] = a[0] === name ? undefined : name; renderGround(); });
+      row.appendChild(b);
+    });
+    gIn.appendChild(row);
+    const parts = [];
+    (gAns[0] || []).forEach(function(v){ if(v && v.trim()) parts.push(v.trim()); });
+    if(parts.length) gIn.appendChild(gEl("p", "g-sum", "Esto fue lo que viste: " + parts.join(", ") + "."));
   }
   Array.prototype.forEach.call(gProg.children, function(el, i){ el.className = i <= gi ? "on" : ""; });
   const last = gi === STEPS.length - 1;
   gBack.hidden = gi === 0;
   gNext.textContent = last ? "Repetir" : "Siguiente";
+  gNext.disabled = false;
   gTalk.hidden = !last;
-  gEstado();
 }
 gNext.addEventListener("click", function(){
-  if(gi === STEPS.length - 1){ gi = 0; gAns.length = 0; }
-  else if(gFaltan() === 0){ gi++; }
-  else return;
+  if(gi === STEPS.length - 1){ gi = 0; gAns.length = 0; } else gi++;
   renderGround(true);
 });
 gBack.addEventListener("click", function(){ if(gi > 0){ gi--; renderGround(true); } });
-gTalk.addEventListener("click", function(){ goChat("Hice el ejercicio de anclaje y ahora me siento "); });
+gTalk.addEventListener("click", function(){ const f = (gAns[STEPS.length - 1] || [])[0];
+  goChat("Hice el ejercicio de anclaje y ahora me siento " + (f ? f.toLowerCase() + ". " : "")); });
 renderGround();
 
 /* ---------- dialogs ---------- */
