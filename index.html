@@ -12,6 +12,17 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1320x2868.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Remanso">
@@ -160,8 +171,20 @@ dialog .crisis{background:transparent;padding:0;max-width:none}
   .orb{transition:none!important}
 }
 </style>
+<style>
+#splash{position:fixed;inset:0;z-index:9999;background:#0D2126;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;transition:opacity .6s ease;font-family:Newsreader,Georgia,serif}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-orb{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#F7CC7E,#E39A3B);box-shadow:0 0 0 22px rgba(227,154,59,.12),0 0 0 44px rgba(227,154,59,.07),0 0 90px 30px rgba(227,154,59,.28);animation:splashPulse 2.4s ease-in-out infinite}
+#splash .sp-nm{font-size:2.6rem;font-weight:500;color:#E7F0EF;letter-spacing:.02em;margin-top:2.4rem}
+#splash .sp-tg{font-size:1.05rem;font-style:italic;color:#F2C57A;margin-top:-.4rem}
+body:has(#splash) dialog{visibility:hidden}
+@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#splash .sp-orb{animation:none}#splash{transition:none}}
+</style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-orb"></div><div class="sp-nm">Remanso</div><div class="sp-tg">Calma cuando todo abruma</div></div>
+<script>(function(){var s=document.getElementById("splash");var standalone=false;try{standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;}catch(e){}var seen=false;try{seen=sessionStorage.getItem("remanso_splash")==="1";}catch(e){}if(!standalone||seen){s.parentNode.removeChild(s);return;}try{sessionStorage.setItem("remanso_splash","1");}catch(e){}var t0=Date.now();function hide(){var w=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){s.className="out";setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},700);},w);}if(document.readyState==="complete")hide();else window.addEventListener("load",hide);setTimeout(hide,4000);})();</script>
 <div id="app">
   <header>
     <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso</div>
