@@ -87,7 +87,7 @@ button{cursor:pointer}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 6px}
 .brand{display:flex;align-items:center;gap:10px;font-family:Newsreader,Georgia,serif;font-size:1.5rem;font-weight:500;letter-spacing:.01em}
-.mark{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 14px 4px var(--halo)}
+.mark{flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 14px 4px var(--halo)}
 .help-btn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:var(--danger-bg);color:var(--danger);font-weight:600;font-size:.9375rem}
 .help-btn svg{width:18px;height:18px;flex:none}
 
@@ -102,9 +102,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 
 /* chat */
 .log{flex:1;overflow-y:auto;padding:18px 18px 12px;display:flex;flex-direction:column;gap:18px}
-.empty h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:2.125rem;line-height:1.15;margin:18px 0 10px}
+.empty h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:2.125rem;line-height:1.15;margin:6px 0 10px}#log{padding-top:6px}
 .empty p{margin:0 0 20px;color:var(--muted);max-width:34rem}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
+.tabwrap{border-bottom:1px solid var(--line);padding-bottom:12px}.tabwrap .tabs{border-bottom:none}.purpose-bar{flex:none;margin:6px 18px 0;padding:2px 0;border:none;border-radius:0;background:transparent;color:var(--muted);font-size:.875rem;font-weight:400;line-height:1.4}
 .purpose{margin:0 0 8px;font-size:.84rem;font-weight:500;color:var(--muted);letter-spacing:.01em}
 .ctry{align-items:center}
 .dd{position:relative;flex:1}
@@ -125,9 +126,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .geo .small{color:var(--muted);font-size:.8rem;margin:0}
 .ctry{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.92rem;color:var(--muted,inherit)}
 .brand{min-width:0}
-.brand .tagline{font-family:Figtree,system-ui,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:0;line-height:1.2;max-width:5.6rem;opacity:.72}
-@media (max-width:420px){.brand{display:grid;grid-template-columns:auto auto;column-gap:8px;row-gap:0;align-items:center;justify-items:start;font-size:1.4rem;line-height:1.15}.brand .mark{grid-row:1/3}.brand .tagline{grid-column:2;max-width:none;white-space:nowrap;font-size:.68rem}}
-@media (max-width:380px){.brand{font-size:1.3rem}.brand .tagline{font-size:.64rem}.menu-btn{width:40px;margin-right:-8px}}
+.brand{flex-wrap:wrap;align-items:baseline;gap:0 10px}.brand .mark{align-self:center}.brand .tagline{font-family:Figtree,system-ui,sans-serif;font-style:normal;font-size:.875rem;font-weight:500;letter-spacing:.02em;line-height:1.2;white-space:nowrap;color:var(--ink);opacity:.85}
+@media (max-width:520px){.brand{flex-direction:row;font-size:1.35rem}.brand .tagline{flex-basis:100%;padding-left:24px;margin-top:-2px;font-size:.85rem}}@media (max-width:370px){.help-btn{padding:0 12px}}
 .chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500}
 .chip:hover{border-color:var(--glow-b)}
 .msg{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -264,6 +264,22 @@ body:has(#splash) dialog{visibility:hidden}
 .stage[hidden]{display:none}
 #breathStart{display:none!important}
 .stage{cursor:pointer}
+#panel-breath>*{order:3}#panel-breath>h2,#panel-breath>.lead{order:0}#panel-breath>.stage{order:3;margin-top:12px}#panel-breath>#setup{order:2}
+  .stage::before,.stage::after{display:none!important;content:none!important}
+.stage::before{inset:6%;border:1px solid var(--glow-b);opacity:.45;animation:ringPulse 3.6s ease-in-out infinite}
+.stage::after{inset:-2%;border:1px dashed var(--glow-b);opacity:.22;animation:ringPulse 3.6s ease-in-out infinite .8s}
+#panel-breath:not(:has(#setup:not([hidden]))) .stage::before,#panel-breath:not(:has(#setup:not([hidden]))) .stage::after{display:none}
+#panel-breath:has(#setup:not([hidden])) .stage{animation:idleBreath 6s ease-in-out infinite}@keyframes idleBreath{0%,100%{transform:scale(.94)}50%{transform:scale(1.08)}}@media (prefers-reduced-motion:reduce){#panel-breath:has(#setup:not([hidden])) .stage{animation:none}}
+@keyframes ringPulse{0%,100%{transform:scale(.97);opacity:.2}50%{transform:scale(1.03);opacity:.55}}
+.orb{box-shadow:0 0 80px 24px var(--halo),0 0 0 10px var(--halo),inset 0 -14px 26px rgba(160,80,10,.28),inset 0 10px 20px rgba(255,255,255,.4)}
+.orb-label{letter-spacing:.04em;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.stage:hover .orb{filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){.stage::before,.stage::after{animation:none}}
+.k-in{color:var(--k-in);font-weight:600}
+.k-out{color:var(--k-out);font-weight:600}
+:root{--k-in:#1B6E7A;--k-out:#B4691A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--k-in:#7FD0DB;--k-out:#F0B866}}
+:root[data-theme="dark"]{--k-in:#7FD0DB;--k-out:#F0B866}
 .step-text{font-size:1.375rem}
 .g-inputs{display:grid;gap:10px;margin:16px 0 4px;max-width:28rem}
 .g-in{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
@@ -313,17 +329,18 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="Secciones">
+  <div class="tabwrap"><div class="tabs" role="tablist" aria-label="Secciones">
     <button class="tab" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" data-tab="chat">Conversar</button>
     <button class="tab" role="tab" id="tab-breath" aria-selected="false" aria-controls="panel-breath" tabindex="-1" data-tab="breath">Respirar</button>
     <button class="tab" role="tab" id="tab-ground" aria-selected="false" aria-controls="panel-ground" tabindex="-1" data-tab="ground">Anclarme</button>
   </div>
 
+  <p class="purpose-bar" id="purposeBar">Para desahogarte y ponerle nombre a lo que sientes.</p></div>
+
   <!-- CONVERSAR -->
   <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
     <div class="log" id="log" role="log" aria-label="Conversación">
       <div class="empty" id="empty">
-        <p class="purpose">Conversar · Para desahogarte y ponerle nombre a lo que sientes.</p>
         <h1>¿Cómo llegas hoy?</h1>
         <p>Cuéntame en una sola oración cómo te sientes. No hay prisa y no hay respuestas correctas.</p>
       </div>
@@ -350,9 +367,8 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 
   <!-- RESPIRAR -->
   <section class="panel scroll tool" id="panel-breath" role="tabpanel" aria-labelledby="tab-breath" hidden>
-    <p class="purpose">Respirar · Para calmar el cuerpo cuando sientes ansiedad, tensión o agobio.</p>
     <h2>Respirar</h2>
-    <p class="lead">Te hago tres preguntas rápidas y elijo por ti el ritmo y la duración. Inhala por la nariz y suelta el aire despacio por la boca.</p>
+    <p class="lead">Te hago 3 preguntas rápidas y elijo el ritmo y la duración de la respiración que debes seguir. <span class="k-in">Inhala por la nariz</span> y <span class="k-out">suelta el aire despacio por la boca</span>.</p>
     <div id="setup">
       <div class="quiz" id="quiz">
         <p class="q-step" id="qStep"></p>
@@ -395,9 +411,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 
   <!-- ANCLARME -->
   <section class="panel scroll tool" id="panel-ground" role="tabpanel" aria-labelledby="tab-ground" hidden>
-    <p class="purpose">Anclarme · Para volver al presente cuando tu mente va muy rápido.</p>
     <h2>Anclarme al presente</h2>
-    <p class="lead">Cuando la cabeza va muy rápido, los sentidos te devuelven al aquí y ahora. Ve a tu ritmo.</p>
     <div id="groundStep" class="step-text" aria-live="polite"></div>
     <div class="g-inputs" id="groundInputs"></div>
     <div class="progress" id="groundProgress" aria-hidden="true"></div>
@@ -488,7 +502,11 @@ const AYUDA = {
   PT:{n:"Portugal", l:[["213 544 545","213544545","SOS Voz Amiga. Atención en portugués."],E112]},
   FR:{n:"Francia", l:[["3114","3114","Número nacional de prevención del suicidio, 24 horas. Atención en francés."],E112]},
   DE:{n:"Alemania", l:[["0800 111 0111","08001110111","TelefonSeelsorge, gratuita. Atención en alemán."],E112]},
-  IT:{n:"Italia", l:[["06 77208977","0677208977","Samaritans Onlus. Atención en italiano."],E112]}
+  IT:{n:"Italia", l:[["06 77208977","0677208977","Samaritans Onlus. Atención en italiano."],E112]},
+  NL:{n:"Países Bajos", l:[E112]}, BE:{n:"Bélgica", l:[E112]}, IE:{n:"Irlanda", l:[["999","999","Emergencias (también 112)."]]},
+  AT:{n:"Austria", l:[E112]}, CH:{n:"Suiza", l:[E112]}, SE:{n:"Suecia", l:[E112]}, NO:{n:"Noruega", l:[E112]}, DK:{n:"Dinamarca", l:[E112]}, FI:{n:"Finlandia", l:[E112]}, PL:{n:"Polonia", l:[E112]}, GR:{n:"Grecia", l:[E112]},
+  AU:{n:"Australia", l:[["000","000","Emergencias."]]}, NZ:{n:"Nueva Zelanda", l:[["111","111","Emergencias."]]},
+  JP:{n:"Japón", l:[["119","119","Ambulancia y bomberos."],["110","110","Policía."]]}, IN:{n:"India", l:[E112]}
 };
 const AYUDA_ORDEN = Object.keys(AYUDA).sort(function(a,b){ return AYUDA[a].n.localeCompare(AYUDA[b].n,"es"); });
 let paisAyuda = null;     // código del país detectado o elegido
@@ -525,8 +543,7 @@ function crisisHTML(){
   } else {
     html += '<ul class="lines"><li><span class="num">112 · 911</span><span class="desc">Número de emergencias. Elige tu país abajo para ver los números de tu zona.</span></li></ul>';
   }
-  html += '<p class="small">¿No estás en ' + (c ? c.n : 'ese país') + '? Toca <strong>Ayuda urgente</strong> arriba y elige el tuyo. '
-   + 'Más líneas de ayuda en el mundo en <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>. '
+  html += '<p class="small">Más líneas de ayuda en el mundo en <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>. '
    + 'Si puedes, avisa a alguien cercano para que esté contigo.</p>';
   return html;
 }
@@ -1032,6 +1049,7 @@ stopBtn.addEventListener("click", function(){ if(state.ctl) state.ctl.abort(); }
 
 /* ---------- tabs ---------- */
 const TABS = ["chat","breath","ground"];
+const PURPOSE = {chat:"Para desahogarte y ponerle nombre a lo que sientes.",breath:"Para calmar el cuerpo cuando sientes ansiedad, tensión o agobio.",ground:"Para volver al presente cuando tu mente va muy rápido, usando tus sentidos. Ve a tu ritmo."};
 function switchTab(name, focusTab){
   TABS.forEach(function(t){
     const sel = t === name;
@@ -1041,6 +1059,7 @@ function switchTab(name, focusTab){
     $("panel-" + t).hidden = !sel;
     if(sel && focusTab) tabEl.focus();
   });
+  $("purposeBar").textContent = PURPOSE[name];
   if(name !== "breath") stopBreath(true);
 }
 TABS.forEach(function(t, i){
@@ -1413,6 +1432,7 @@ function aplicarNombre(){
     if(!p.hasAttribute("data-o")) p.setAttribute("data-o", p.textContent);
     const o = p.getAttribute("data-o");
     p.textContent = userName ? userName + ", " + o.charAt(0).toLowerCase() + o.slice(1) : o;
+    if(id === "panel-breath") p.innerHTML = p.innerHTML.replace("Inhala por la nariz", '<span class="k-in">Inhala por la nariz</span>').replace("suelta el aire despacio por la boca", '<span class="k-out">suelta el aire despacio por la boca</span>');
   });
 }
 function guardarNombre(v){
