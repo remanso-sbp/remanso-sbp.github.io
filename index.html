@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Remanso</title>
 <meta name="theme-color" content="#0D2126">
 <meta name="description" content="Remanso es un acompañante de IA para momentos de abrumo: conversación, respiración guiada y anclaje al presente.">
@@ -70,12 +70,14 @@
   --glow-a:#FFE2A8; --glow-b:#F0A94A; --halo:rgba(240,184,102,.24); --orb-ink:#1E1608;
   --danger:#F3B4AC; --danger-bg:#3A2323; --focus:#F0B866;
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 *,*::before,*::after{box-sizing:inherit}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
-button,textarea{font:inherit;color:inherit}
+button,textarea,input{font:inherit;color:inherit}
+button,a,input,textarea,label,[role="option"],[role="tab"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:max(16px,1em)}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
@@ -111,7 +113,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .dd-btn[aria-expanded="true"]{border-color:var(--glow-b,#E9A84E)}
 .dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .dd-pop{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.28);animation:panelIn .16s ease both}
-.dd-q{width:100%;min-height:40px;padding:0 12px;margin:0 0 6px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.97rem}
+.dd-q{width:100%;min-height:40px;padding:0 12px;margin:0 0 6px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px}
 .dd-q:focus{outline:none;border-color:var(--glow-b,#E9A84E)}
 .dd-q::placeholder{color:var(--muted)}
 .dd-list{margin:0;padding:0;list-style:none;max-height:min(200px,32vh);overflow-y:auto;scrollbar-width:thin}
@@ -227,6 +229,11 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.panel:not([hidden]){animation:none}button:not(:disabled):active,.lines a:active{transform:none}}
 </style>
+<script>/* Sin zoom accidental: bloquea el pellizco (iOS ignora user-scalable en Safari, por eso también se frena aquí); el doble toque lo evita touch-action. */
+(function(){
+  ["gesturestart","gesturechange","gestureend"].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, { passive:false }); });
+  document.addEventListener("touchmove", function(e){ if(e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
+})();</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-orb"></div><div class="sp-nm">Remanso</div><div class="sp-tg">Tu acompañante emocional</div></div>
