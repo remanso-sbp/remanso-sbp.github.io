@@ -1130,7 +1130,7 @@ bTalk.addEventListener("click", function(){ goChat("Hice el ejercicio de respira
 /* ---------- cuestionario que elige la respiración ---------- */
 let planReady = false, qi = 0, answers = [];
 const QUIZ = [
-  { q: "¿Cómo te sientes ahora mismo?", opts: [
+  { q: "¿Cómo te sientes ahora mismo? Puedes elegir más de una.", multi: true, opts: [
     ["Muy agitado o acelerado", "agit"], ["Ansioso o tenso", "tens"],
     ["Estresado, con la cabeza llena", "estr"], ["Decaído o con poca energía", "deca"],
     ["Bien, quiero relajarme", "rela"] ] },
@@ -1158,29 +1158,54 @@ function showQuestion(){
   $("qStep").textContent = "Pregunta " + (qi + 1) + " de " + QUIZ.length;
   $("qText").textContent = item.q;
   const box2 = $("qOpts"); box2.textContent = "";
-  item.opts.forEach(function(o){
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = o[0];
-    b.addEventListener("click", function(){ answers[qi] = o[1]; if(qi < QUIZ.length - 1){ qi++; showQuestion(); } else { showPlan(); } });
-    box2.appendChild(b);
-  });
+  const goOn = function(){ if(qi < QUIZ.length - 1){ qi++; showQuestion(); } else { showPlan(); } };
+  if(item.multi){
+    const sel = Array.isArray(answers[qi]) ? answers[qi].slice() : [];
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button"; nextBtn.className = "btn"; nextBtn.textContent = "Continuar"; nextBtn.disabled = sel.length === 0;
+    nextBtn.style.marginTop = "6px";
+    nextBtn.addEventListener("click", function(){ if(sel.length){ answers[qi] = sel.slice(); goOn(); } });
+    item.opts.forEach(function(o){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = o[0];
+      b.setAttribute("aria-pressed", sel.indexOf(o[1]) > -1 ? "true" : "false");
+      b.addEventListener("click", function(){
+        const j = sel.indexOf(o[1]);
+        if(j > -1) sel.splice(j, 1); else sel.push(o[1]);
+        b.setAttribute("aria-pressed", j > -1 ? "false" : "true");
+        nextBtn.disabled = sel.length === 0;
+      });
+      box2.appendChild(b);
+    });
+    box2.appendChild(nextBtn);
+  }else{
+    item.opts.forEach(function(o){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = o[0];
+      b.addEventListener("click", function(){ answers[qi] = o[1]; goOn(); });
+      box2.appendChild(b);
+    });
+  }
   $("qBack").hidden = qi === 0;
 }
 function showPlan(){
   const a = answers;
-  let mode = (a[0] === "deca" || a[0] === "rela") ? "sigh" : "slow";
+  const sel = Array.isArray(a[0]) ? a[0] : [a[0]];
+  const prim = ["agit", "tens", "estr", "deca", "rela"].filter(function(k){ return sel.indexOf(k) > -1; })[0];
+  const calmOnly = sel.every(function(k){ return k === "deca" || k === "rela"; });
+  let mode = calmOnly ? "sigh" : "slow";
   let min = parseInt(a[1], 10);
   const notes = [];
-  if(a[0] === "agit" && min > 3){ min = 3; notes.push("Empieza con 3 minutos; si quieres seguir, repites."); }
+  if(sel.indexOf("agit") > -1 && min > 3){ min = 3; notes.push("Empieza con 3 minutos; si quieres seguir, repites."); }
   if(a[2] === "si"){
     mode = "slow";
     if(min > 3) min = 3;
     notes.push("Respira suave, sin forzar el aire. Elegí el ritmo más simple y corto para que sea cómodo.");
   }
   bMode = mode; bMin = min; syncChips();
-  $("planWhy").textContent = a[2] === "si" && (a[0] === "deca" || a[0] === "rela")
+  $("planWhy").textContent = a[2] === "si" && calmOnly
     ? "Como respirar profundo te incomoda, elegí el ritmo lento y parejo, que es el más suave."
-    : WHY[a[0]];
+    : WHY[prim];
   notes.push("Si te mareas o te incomoda, detente y respira normal.");
   $("planNote").textContent = notes.join(" ");
   planTitle();
