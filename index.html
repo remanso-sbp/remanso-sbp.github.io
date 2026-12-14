@@ -379,7 +379,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
       </div>
     </div>
     <div class="tail" id="tail" hidden>
-      <button class="link" id="sumBtn" type="button" hidden>Resumir lo que hablamos</button>
+      <button class="link" id="sumBtn" type="button" hidden>Mensaje para mi terapeuta</button>
       <button class="link" id="resetBtn" type="button">Borrar y empezar de nuevo</button>
     </div>
     <div class="composer">
@@ -487,7 +487,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
   <hr class="sep">
   <button class="menu-item" id="aboutBtn" type="button">Cómo funciona</button>
   <button class="menu-item" id="termsBtn" type="button">Términos y condiciones</button>
-  <button class="menu-item" id="sumInfoBtn" type="button">Para qué sirve el resumen</button>
+  <button class="menu-item" id="sumInfoBtn" type="button">Sobre el mensaje para mi terapeuta</button>
   <p class="credit">Creado por <a href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener">Smart Business Performance</a></p>
 </dialog>
 
@@ -505,14 +505,13 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 </dialog>
 
 <dialog id="sumInfoDlg" aria-labelledby="sumInfoTitle">
-  <h2 id="sumInfoTitle">Para qué sirve el resumen</h2>
+  <h2 id="sumInfoTitle">Mensaje para tu terapeuta</h2>
   <div class="terms">
-    <p><strong>Qué es.</strong> Al tocar "Resumir lo que hablamos", Remanso lee lo que has conversado y te lo devuelve en tres párrafos cortos. Aparece cuando llevas al menos 3 mensajes, y usa los últimos 30.</p>
-    <p><strong>Lo que escuché.</strong> Un resumen breve de lo esencial que viviste y sentiste. Después de desahogarte mucho, ayuda a ver todo más ordenado y a ponerle nombre a lo que pasa.</p>
-    <p><strong>Algo pequeño para probar.</strong> Una sola idea concreta para hoy o esta semana, para que la conversación no quede solo en palabras.</p>
-    <p><strong>Para llevar a alguien.</strong> Lo que podrías contarle a un psicólogo o a alguien de confianza, si lo sientes útil. Así no tienes que acordarte de todo ni explicarlo desde cero.</p>
-    <p><strong>Cómo usarlo.</strong> Con "Copiar resumen" lo copias y lo pegas en un mensaje o en tus notas. El resumen se guarda solo en tu teléfono, junto con la conversación, y desaparece si tocas "Borrar y empezar de nuevo".</p>
-    <p><strong>Lo que no es.</strong> No es un diagnóstico ni una evaluación profesional. Si hubo señales de riesgo, te recordará que puedes pedir ayuda a una línea de ayuda o a emergencias.</p>
+    <p><strong>Para qué sirve.</strong> Si vas a un psicólogo o terapeuta, a veces cuesta acordarse de todo lo que quieres contarle. Este botón arma por ti un mensaje con lo más importante de lo que has conversado con Remanso, para que llegues a la sesión con el contexto ya contado.</p>
+    <p><strong>Qué incluye.</strong> Las situaciones que más te preocupan, cómo te has sentido y qué se repite, lo que te ha ayudado o has probado, y lo que te gustaría trabajar en terapia. Si hubo señales de riesgo, las incluye con claridad para que tu terapeuta pueda ayudarte.</p>
+    <p><strong>Cómo usarlo.</strong> Aparece en el chat cuando llevas al menos 3 mensajes, y usa los últimos 30. Tócalo, lee el mensaje, y con "Copiar mensaje" lo copias para pegarlo en un correo o en WhatsApp. Puedes editarlo antes de enviarlo.</p>
+    <p><strong>Tú decides.</strong> Remanso no envía nada por sí solo. El mensaje se guarda solo en tu teléfono, junto con la conversación, y desaparece si tocas "Borrar y empezar de nuevo".</p>
+    <p><strong>Ojo.</strong> Es un borrador hecho por una IA a partir de lo que escribiste. Revísalo antes de enviarlo, y no reemplaza una evaluación profesional.</p>
   </div>
   <div class="actions"><button class="btn" id="sumInfoClose" type="button">Entiendo</button></div>
 </dialog>
@@ -699,11 +698,12 @@ const RULES = [
 ].join("\n");
 
 const SUMMARY_RULES = [
-"Eres \"Remanso\", un acompañante de IA para contención emocional. A partir de la conversación de abajo, escribe un resumen breve en español de Chile, con tuteo, dirigido a la persona. Texto plano, sin títulos, sin listas, sin emojis, en tres párrafos cortos separados por una línea en blanco:",
-"1) Lo que escuché: 2 o 3 frases con lo esencial de lo que la persona vivió y sintió.",
-"2) Algo pequeño que podrías probar hoy o esta semana: una sola idea concreta.",
-"3) Para llevar a un profesional o a alguien de confianza: 1 o 2 frases sobre lo que podrías contarle, si lo sientes útil.",
-"No diagnostiques ni uses etiquetas clínicas. Si hubo señales de riesgo, recuérdale con calidez que puede pedir ayuda a una línea de ayuda o a los servicios de emergencia de su país, sin citar números de teléfono."
+"Eres \"Remanso\", un acompañante de IA para contención emocional. A partir de la conversación de abajo, escribe un mensaje en español de Chile, en primera persona, como si lo escribiera la persona para enviárselo a su psicólogo o terapeuta, con el fin de darle contexto antes de una sesión. Texto plano, sin títulos, sin listas, sin emojis, de 3 o 4 párrafos cortos separados por una línea en blanco:",
+"1) Empieza con \"Hola,\" (sin \"Estimado\") y di, tuteándolo, que le escribes para contarle cómo has estado últimamente.",
+"2) Lo más importante que la persona contó: las situaciones que la preocupan, cómo se ha sentido, desde cuándo y qué pensamientos o patrones se repiten.",
+"3) Lo que le ha ayudado o ha probado, y lo que le gustaría trabajar o preguntar en la terapia.",
+"4) Cierra con una frase corta y cordial. Si la persona dio su nombre, firma con él.",
+"Usa solo lo que la persona dijo, sin inventar datos ni agregar interpretaciones tuyas. No diagnostiques ni uses etiquetas clínicas. Si hubo señales de riesgo, como pensamientos de hacerse daño o peligro, inclúyelas con claridad y sin dramatizar en el mensaje, para que el terapeuta pueda actuar. No cites números de teléfono. No menciones que lo escribió una IA."
 ].join("\n");
 
 /* ---------- state & elements ---------- */
@@ -1037,10 +1037,10 @@ async function summarize(){
   const sample = await samplePromise;
   const wrap = document.createElement("div");
   wrap.className = "msg bot summary";
-  wrap.innerHTML = '<span class="sum-title">Resumen de esta conversación</span><span class="sum-body"><span class="dots" role="img" aria-label="Escribiendo resumen"><i></i><i></i><i></i></span></span>';
+  wrap.innerHTML = '<span class="sum-title">Mensaje para tu terapeuta</span><span class="sum-body"><span class="dots" role="img" aria-label="Escribiendo mensaje"><i></i><i></i><i></i></span></span>';
   append(wrap); toBottom();
   const body = wrap.querySelector(".sum-body");
-  if(!sample){ wrap.remove(); addNotice("No pude generar el resumen en esta vista."); setBusy(false); return; }
+  if(!sample){ wrap.remove(); addNotice("No pude generar el mensaje en esta vista."); setBusy(false); return; }
   const transcript = state.turns.slice(-30).map(function(t){
     return (t.role === "user" ? "Persona: " : "Remanso: ") + t.content;
   }).join("\n\n");
@@ -1055,7 +1055,7 @@ async function summarize(){
     state.items.push({ t: "summary", x: finalText });
     save();
     const copy = document.createElement("button");
-    copy.type = "button"; copy.className = "link"; copy.textContent = "Copiar resumen";
+    copy.type = "button"; copy.className = "link"; copy.textContent = "Copiar mensaje";
     copy.style.display = "block"; copy.style.marginTop = "6px";
     copy.addEventListener("click", function(){ copyText(finalText, copy); });
     wrap.appendChild(copy);
@@ -1671,11 +1671,11 @@ async function maybeCompress(){
 function addSummaryDone(text){
   const wrap = document.createElement("div");
   wrap.className = "msg bot summary";
-  const title = document.createElement("span"); title.className = "sum-title"; title.textContent = "Resumen de esta conversación";
+  const title = document.createElement("span"); title.className = "sum-title"; title.textContent = "Mensaje para tu terapeuta";
   const body = document.createElement("span"); body.className = "sum-body"; body.textContent = text;
   wrap.appendChild(title); wrap.appendChild(body);
   const copy = document.createElement("button");
-  copy.type = "button"; copy.className = "link"; copy.textContent = "Copiar resumen";
+  copy.type = "button"; copy.className = "link"; copy.textContent = "Copiar mensaje";
   copy.style.display = "block"; copy.style.marginTop = "6px";
   copy.addEventListener("click", function(){ copyText(text, copy); });
   wrap.appendChild(copy);
