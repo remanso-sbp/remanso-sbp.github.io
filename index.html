@@ -241,6 +241,9 @@ body:has(#splash) dialog{visibility:hidden}
 .msg.bot{font-size:1rem;line-height:1.45}
 .msg.user{font-size:1rem;line-height:1.4}
 .msg.bot::before{top:.55em}
+/* Burbuja de habla para las respuestas de Remanso */
+.msg.bot:not(.summary){align-self:flex-start;max-width:86%;padding:10px 14px;border-radius:18px 18px 18px 4px;background:var(--surface);border:1px solid var(--line)}
+.msg.bot:not(.summary)::before{display:none}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
