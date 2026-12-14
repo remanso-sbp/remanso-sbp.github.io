@@ -309,6 +309,22 @@ button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:tran
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
 button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 .tab{position:relative}
+.tabs{gap:2px;padding:0 12px}
+.tab{padding:12px 9px 9px;font-size:.96875rem}
+.st-who{margin:0 0 4px;color:var(--muted);font-size:.9375rem}
+.st-who strong{color:var(--ink);font-weight:600}
+.st-who button{background:none;border:0;padding:6px 4px;min-height:32px;color:#6FD6C9;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:.9375rem}
+.st-h{margin:18px 0 8px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.st-card{max-width:34rem;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px;margin:0 0 12px}
+.st-n{font-family:Newsreader,Georgia,serif;font-size:2rem;line-height:1.1;color:var(--primary);margin:0 0 6px}
+.st-t{margin:0 0 8px;font-size:.9375rem;line-height:1.5}
+.st-s{margin:0;font-size:.75rem;color:var(--muted)}
+.st-row{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin:10px 0 4px}
+.st-row b{font-weight:600}
+.st-bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.st-bar i{display:block;height:100%;border-radius:6px;background:var(--primary)}
+.st-bar i.alt{opacity:.45}
+.st-note{max-width:34rem;margin:14px 0 0;font-size:.8125rem;color:var(--muted)}
 .tab[aria-selected="true"]{transition:color .25s ease,border-color .25s ease}
 .panel:not([hidden]){animation:panelIn .32s ease both}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -333,6 +349,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     <button class="tab" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" data-tab="chat">Conversar</button>
     <button class="tab" role="tab" id="tab-breath" aria-selected="false" aria-controls="panel-breath" tabindex="-1" data-tab="breath">Respirar</button>
     <button class="tab" role="tab" id="tab-ground" aria-selected="false" aria-controls="panel-ground" tabindex="-1" data-tab="ground">Anclarme</button>
+    <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="panel-stats" tabindex="-1" data-tab="stats">Datos</button>
   </div>
 
   <p class="purpose-bar" id="purposeBar">Para desahogarte y ponerle nombre a lo que sientes.</p></div>
@@ -420,6 +437,15 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
       <button class="btn" id="groundNext" type="button">Siguiente</button>
       <button class="btn ghost" id="groundTalk" type="button" hidden>Contarlo en la conversación</button>
     </div>
+  </section>
+
+  <!-- DATOS -->
+  <section class="panel scroll tool" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+    <h2>Datos que calman</h2>
+    <p class="lead">Cifras reales que muestran que lo que vives es más común de lo que parece.</p>
+    <p class="st-who" id="statsWho"></p>
+    <div id="statsList"></div>
+    <p class="st-note">Son promedios de estudios y fuentes públicas. Sirven para dar perspectiva, no para predecir cómo te irá a ti.</p>
   </section>
 </div>
 
@@ -1055,8 +1081,8 @@ sendBtn.addEventListener("click", function(){ send(box.value); });
 stopBtn.addEventListener("click", function(){ if(state.ctl) state.ctl.abort(); });
 
 /* ---------- tabs ---------- */
-const TABS = ["chat","breath","ground"];
-const PURPOSE = {chat:"Para desahogarte y ponerle nombre a lo que sientes.",breath:"Para calmar el cuerpo cuando sientes ansiedad, tensión o agobio.",ground:"Para volver al presente cuando tu mente va muy rápido, usando tus sentidos. Ve a tu ritmo."};
+const TABS = ["chat","breath","ground","stats"];
+const PURPOSE = {chat:"Para desahogarte y ponerle nombre a lo que sientes.",breath:"Para calmar el cuerpo cuando sientes ansiedad, tensión o agobio.",ground:"Para volver al presente cuando tu mente va muy rápido, usando tus sentidos. Ve a tu ritmo.",stats:"Para darte perspectiva con datos reales sobre situaciones como la tuya."};
 function switchTab(name, focusTab){
   TABS.forEach(function(t){
     const sel = t === name;
@@ -1068,6 +1094,7 @@ function switchTab(name, focusTab){
   });
   $("purposeBar").textContent = PURPOSE[name];
   if(name !== "breath") stopBreath(true);
+  if(name === "stats") renderStats();
 }
 TABS.forEach(function(t, i){
   const el = $("tab-" + t);
@@ -1638,6 +1665,79 @@ function renderItem(it){
   if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
   window.addEventListener("resize", fit); fit();
 })();
+/* ---------- datos ---------- */
+const ST_BLS_JOBS = {n:"12,9 trabajos",t:"es lo que en promedio tuvo una persona entre los 18 y los 58 años, y 5,6 de ellos fueron antes de los 25. Cambiar de trabajo o de rumbo es lo normal, no una señal de que algo anda mal contigo.",s:"Oficina de Estadísticas Laborales de EE. UU. (BLS), 2025"};
+const ST_BLS_END = {n:"21% y 56%",t:"De los trabajos que alguien empieza entre los 45 y los 54 años, el 21% termina antes de un año y el 56% antes de cinco. Los cambios siguen ocurriendo a cualquier edad.",s:"BLS, 2025"};
+const ST_SANDERS = {n:"62 años",t:"tenía Harland Sanders cuando empezó a franquiciar su pollo frito. Antes pasó por muchos trabajos y negocios que no resultaron, y el éxito le llegó muy tarde.",s:"AP vía Business Insider; History.com"};
+const ST_GENERAL = [
+  {n:"359 millones",t:"de personas vivían con un trastorno de ansiedad en 2021, el más común de los trastornos mentales. Sentir ansiedad no te hace raro ni débil, y hay tratamientos muy eficaces.",s:"Organización Mundial de la Salud, 2025"},
+  {n:"1 de cada 7",t:"personas en el mundo vive con algún trastorno mental. Lo que sientes es más compartido de lo que parece, aunque casi nadie lo cuente.",s:"Organización Mundial de la Salud, 2025"}
+];
+const ST_GROUPS = {
+  uni:{h:"Para quienes estudian", items:[
+    {bars:[["Lo que dice la malla",10.1],["Lo que dura en la práctica",13.1]],t:"En Chile, la duración real promedio de las carreras supera por unos 3 semestres a la de la malla. Eso es cerca de 5 años frente a 6,5. Tomarte más tiempo es lo habitual.",s:"SIES (Mineduc), datos de 2022, vía Ranking de Universidades de La Tercera"},
+    {n:"16%",t:"de quienes entran a la educación superior en Chile termina dentro de la duración que marca la malla. El promedio de la OCDE es 39%. Atrasarte no es un fracaso personal.",s:"OCDE, Education at a Glance 2019"},
+    {n:"2 semestres",t:"más de lo previsto demoró, en promedio, quien se tituló de pregrado en Chile.",s:"Informe SIES 2024 (Mineduc)"},
+    {n:"5,6 trabajos",t:"es el promedio que una persona tuvo entre los 18 y los 24 años. Tu primer camino no tiene por qué ser el definitivo.",s:"BLS, 2025"}]},
+  school:{h:"Para quienes están en el colegio", items:[
+    {n:"5,6 trabajos",t:"es el promedio que una persona tuvo entre los 18 y los 24 años, y 12,9 en toda su vida laboral. No tienes que tener todo resuelto ahora.",s:"BLS, 2025"}]},
+  own:{h:"Para quienes trabajan por cuenta propia", items:[
+    {n:"1 de cada 5",t:"negocios nuevos cierra durante su primer año, y cerca de la mitad ya cerró al cumplir cinco. Si algo no sale como esperabas, le pasa a mucha gente.",s:"BLS, Business Employment Dynamics (EE. UU.)"},
+    {n:"1923",t:"Laugh-O-Gram, el primer estudio de Walt Disney, quebró. Se fue a Los Ángeles con unos 40 dólares y volvió a empezar junto a su hermano Roy.",s:"Biography.com; SlashFilm"},
+    {n:"3 intentos",t:"necesitó Henry Ford. Su primera empresa de autos, la Detroit Automobile Company, se disolvió en 1901 porque los inversionistas se impacientaron. Recién con otro socio nació la Ford Motor Company.",s:"Entrepreneur.com"},
+    {n:"1ª dulcería",t:"fracasó para Milton Hershey en Filadelfia. Aprendió en Denver a hacer caramelos con leche fresca y terminó fundando la empresa de chocolates que lleva su apellido.",s:"Entrepreneur.com"},
+    {note:"No son la regla, porque la mayoría de los negocios no se convierte en una gran empresa. Lo que muestran es que equivocarse una vez no cierra el camino."}]},
+  jobless:{h:"Para quienes buscan trabajo", items:[Object.assign({},ST_BLS_JOBS),Object.assign({},ST_BLS_END),Object.assign({},ST_SANDERS)]},
+  work:{h:"Para quienes trabajan", items:[Object.assign({},ST_BLS_JOBS),Object.assign({},ST_BLS_END)]},
+  retired:{h:"Para quienes ya se jubilaron", items:[Object.assign({},ST_SANDERS)]},
+  home:{h:"Para quienes cuidan el hogar", items:[]},
+  other:{h:"", items:[]}
+};
+function jobGroup(j){
+  if(!j) return "";
+  if(/^Estudiante de ense/.test(j)) return "school";
+  if(/^Estudiante/.test(j)) return "uni";
+  if(/^(Trabajador\/a independiente|Emprendedor|Dueño\/a de un negocio)/.test(j)) return "own";
+  if(/^Desempleado/.test(j)) return "jobless";
+  if(/^Jubilado/.test(j)) return "retired";
+  if(/^(Dueño\/a de casa|Cuidador\/a de familiares)/.test(j)) return "home";
+  return JOBS.indexOf(j) >= 0 ? "work" : "other";
+}
+function renderStats(){
+  const who = $("statsWho"), list = $("statsList");
+  const g = jobGroup(userJob), grp = ST_GROUPS[g];
+  who.textContent = "";
+  if(userJob){
+    who.appendChild(document.createTextNode("Datos para: "));
+    const b = document.createElement("strong"); b.textContent = userJob; who.appendChild(b);
+    who.appendChild(document.createTextNode(" "));
+  } else who.appendChild(document.createTextNode("Elige tu ocupación para ver datos pensados para ti. "));
+  const ed = document.createElement("button"); ed.type = "button"; ed.textContent = userJob ? "Cambiar" : "Elegir";
+  ed.addEventListener("click", function(){ $("menuBtn").click(); });
+  who.appendChild(ed);
+  list.textContent = "";
+  function el(tag, cls, txt){ const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  function card(it){
+    if(it.note) return el("p", "st-note", it.note);
+    const c = el("div", "st-card");
+    if(it.bars){
+      const mx = Math.max.apply(null, it.bars.map(function(b){ return b[1]; }));
+      it.bars.forEach(function(b, i){
+        const r = el("div", "st-row"); r.appendChild(el("span", "", b[0]));
+        r.appendChild(el("b", "", String(b[1]).replace(".", ",") + " semestres"));
+        const bar = el("div", "st-bar"), f = el("i", i === 0 ? "alt" : ""); f.style.width = (b[1] / mx * 100) + "%"; bar.appendChild(f);
+        c.appendChild(r); c.appendChild(bar);
+      });
+      c.appendChild(el("p", "st-t", it.t)).style.marginTop = "12px";
+    } else { c.appendChild(el("p", "st-n", it.n)); c.appendChild(el("p", "st-t", it.t)); }
+    c.appendChild(el("p", "st-s", "Fuente: " + it.s));
+    return c;
+  }
+  if(grp && grp.items.length){ list.appendChild(el("p", "st-h", grp.h)); grp.items.forEach(function(it){ list.appendChild(card(it)); }); }
+  list.appendChild(el("p", "st-h", "Para cualquier persona"));
+  ST_GENERAL.forEach(function(it){ list.appendChild(card(it)); });
+}
+
 /* init */
 orb.style.transform = "scale(" + BASE + ")";
 resizeBox();
