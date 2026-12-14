@@ -53,8 +53,6 @@
   --glow-a:#F7CC7E; --glow-b:#E39A3B; --halo:rgba(227,154,59,.30); --orb-ink:#1E1608;
   --danger:#8A2F2F; --danger-bg:#F6E4E0; --focus:#1B6E7A;
   box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -82,7 +80,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
 
-#app{height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;min-height:0}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:720px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;min-height:0}
 
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 6px}
@@ -1563,6 +1561,15 @@ function renderItem(it){
   toBottom();
 })();
 
+/* El teclado del teléfono: la app se ajusta al espacio visible para que el cuadro de escribir quede a la vista. */
+(function(){
+  const vv = window.visualViewport, app = $("app"); if(!vv) return;
+  function fit(){
+    if(vv.height < window.innerHeight - 120){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
+    else{ app.style.bottom = ""; app.style.top = ""; app.style.height = ""; }
+  }
+  vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit();
+})();
 /* init */
 orb.style.transform = "scale(" + BASE + ")";
 resizeBox();
