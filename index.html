@@ -1455,9 +1455,7 @@ function usarUbicacion(){
 }
 function renderPais(){
   const box = $("menuCountry"); if(!box) return;
-  box.innerHTML = paisSelectorHTML()
-    + '<div class="geo"><button class="link" id="geoBtn" type="button">Usar mi ubicación</button><span class="small" id="geoMsg" aria-live="polite">Solo se usa al tocar. Se envía una ubicación aproximada a un servicio externo para saber el país y no se guarda.</span></div>';
-  $("geoBtn").addEventListener("click", usarUbicacion);
+  box.innerHTML = paisSelectorHTML();
   iniciarDesplegable();
 }
 function renderAyuda(){
