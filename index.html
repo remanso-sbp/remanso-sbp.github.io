@@ -487,6 +487,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
   <hr class="sep">
   <button class="menu-item" id="aboutBtn" type="button">Cómo funciona</button>
   <button class="menu-item" id="termsBtn" type="button">Términos y condiciones</button>
+  <button class="menu-item" id="sumInfoBtn" type="button">Para qué sirve el resumen</button>
   <p class="credit">Creado por <a href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener">Smart Business Performance</a></p>
 </dialog>
 
@@ -501,6 +502,19 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     <p>Al usar Remanso aceptas esto.</p>
   </div>
   <div class="actions"><button class="btn" id="termsClose" type="button">Entiendo</button></div>
+</dialog>
+
+<dialog id="sumInfoDlg" aria-labelledby="sumInfoTitle">
+  <h2 id="sumInfoTitle">Para qué sirve el resumen</h2>
+  <div class="terms">
+    <p><strong>Qué es.</strong> Al tocar "Resumir lo que hablamos", Remanso lee lo que has conversado y te lo devuelve en tres párrafos cortos. Aparece cuando llevas al menos 3 mensajes, y usa los últimos 30.</p>
+    <p><strong>Lo que escuché.</strong> Un resumen breve de lo esencial que viviste y sentiste. Después de desahogarte mucho, ayuda a ver todo más ordenado y a ponerle nombre a lo que pasa.</p>
+    <p><strong>Algo pequeño para probar.</strong> Una sola idea concreta para hoy o esta semana, para que la conversación no quede solo en palabras.</p>
+    <p><strong>Para llevar a alguien.</strong> Lo que podrías contarle a un psicólogo o a alguien de confianza, si lo sientes útil. Así no tienes que acordarte de todo ni explicarlo desde cero.</p>
+    <p><strong>Cómo usarlo.</strong> Con "Copiar resumen" lo copias y lo pegas en un mensaje o en tus notas. El resumen se guarda solo en tu teléfono, junto con la conversación, y desaparece si tocas "Borrar y empezar de nuevo".</p>
+    <p><strong>Lo que no es.</strong> No es un diagnóstico ni una evaluación profesional. Si hubo señales de riesgo, te recordará que puedes pedir ayuda a una línea de ayuda o a emergencias.</p>
+  </div>
+  <div class="actions"><button class="btn" id="sumInfoClose" type="button">Entiendo</button></div>
 </dialog>
 
 <dialog id="crisisDlg" aria-labelledby="crisisTitle">
@@ -1568,6 +1582,8 @@ try{ userJob = limpiarNombre(localStorage.getItem("remanso_job")).slice(0, 40); 
 })();
 $("termsBtn").addEventListener("click", function(){ menuDlg.close(); openDialog($("termsDlg")); requestAnimationFrame(function(){ $("termsDlg").scrollTop = 0; }); });
 $("termsClose").addEventListener("click", function(){ $("termsDlg").close(); openDialog(menuDlg); });
+$("sumInfoBtn").addEventListener("click", function(){ menuDlg.close(); openDialog($("sumInfoDlg")); requestAnimationFrame(function(){ $("sumInfoDlg").scrollTop = 0; }); });
+$("sumInfoClose").addEventListener("click", function(){ $("sumInfoDlg").close(); openDialog(menuDlg); });
 $("crisisClose").addEventListener("click", function(){ crisisDlg.close(); });
 let introDesdeMenu = false;
 $("aboutBtn").addEventListener("click", function(){ try{ menuDlg.close(); }catch(e){} introDesdeMenu = true; openDialog(introDlg); });
