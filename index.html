@@ -247,6 +247,10 @@ body:has(#splash) dialog{visibility:hidden}
 .len-hint{margin:6px 6px 0;font-size:.8rem;color:var(--muted)}
 .msg.user{position:relative}
 .edit-btn{position:absolute;left:-36px;bottom:-2px;width:36px;height:36px;display:grid;place-items:center;background:none;border:none;color:var(--muted);opacity:.65;border-radius:50%}
+.edit-btn{display:none}
+.msg.user.show-edit .edit-btn{display:grid}
+.msg.user{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.msg.user.editing,.edit-ta{-webkit-user-select:text;user-select:text}
 .edit-btn svg{width:16px;height:16px}
 .msg.user.no-edit .edit-btn,.busy .edit-btn,.msg.user.editing .edit-btn,.msg.user.editing .mt{display:none}
 .msg.user.editing{align-self:stretch;max-width:100%}
@@ -653,9 +657,41 @@ function addUser(text){
   b.type = "button"; b.className = "edit-btn"; b.setAttribute("aria-label", "Editar mensaje"); b.innerHTML = PENCIL;
   b.addEventListener("click", function(){ startEdit(d); });
   d.appendChild(b);
+  armarPulsacion(d);
   const nb = true; log.appendChild(d); if(nb) toBottom();
   return d;
 }
+/* Mantener apretado un mensaje enviado muestra el lápiz para editarlo. */
+let lpTimer = null, lpHide = null;
+function ocultarLapices(){
+  clearTimeout(lpHide);
+  Array.prototype.forEach.call(log.querySelectorAll(".msg.user.show-edit"), function(el){ el.classList.remove("show-edit"); });
+}
+function mostrarLapiz(d){
+  if(state.busy || d.classList.contains("editing") || d.classList.contains("no-edit")) return;
+  ocultarLapices();
+  d.classList.add("show-edit");
+  try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+  lpHide = setTimeout(ocultarLapices, 5000);
+}
+function armarPulsacion(d){
+  let x0 = 0, y0 = 0;
+  const cancelar = function(){ clearTimeout(lpTimer); lpTimer = null; };
+  d.tabIndex = 0;
+  d.addEventListener("pointerdown", function(e){
+    if(e.target.closest(".edit-btn, .edit-ta, .edit-actions")) return;
+    x0 = e.clientX; y0 = e.clientY; cancelar();
+    lpTimer = setTimeout(function(){ lpTimer = null; mostrarLapiz(d); }, 450);
+  });
+  d.addEventListener("pointermove", function(e){ if(lpTimer && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) cancelar(); });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(t){ d.addEventListener(t, cancelar); });
+  d.addEventListener("contextmenu", function(e){ if(!d.classList.contains("editing")) e.preventDefault(); });
+  d.addEventListener("keydown", function(e){
+    if(e.target !== d || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); mostrarLapiz(d); const b = d.querySelector(".edit-btn"); if(b && d.classList.contains("show-edit")) b.focus();
+  });
+}
+document.addEventListener("pointerdown", function(e){ if(!e.target.closest(".msg.user")) ocultarLapices(); });
 /* Editar un mensaje ya enviado: se borra lo que venía después y Remanso responde de nuevo. */
 function userEls(){ return Array.prototype.slice.call(log.querySelectorAll(".msg.user")); }
 function posiciones(arr, pred){ const r = []; arr.forEach(function(x, i){ if(pred(x)) r.push(i); }); return r; }
@@ -667,7 +703,7 @@ function refreshEditable(){
 function cancelEdit(d){
   const ta = d.querySelector(".edit-ta"), ac = d.querySelector(".edit-actions");
   if(ta) ta.remove(); if(ac) ac.remove();
-  d.classList.remove("editing");
+  d.classList.remove("editing"); d.classList.remove("show-edit");
 }
 function startEdit(d){
   if(state.busy || d.classList.contains("editing") || d.classList.contains("no-edit")) return;
