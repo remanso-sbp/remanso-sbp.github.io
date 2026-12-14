@@ -273,6 +273,7 @@ body:has(#splash) dialog{visibility:hidden}
 .g-dot{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;transition:transform .15s,background .2s}
 .g-dot[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary);transform:scale(1.08)}
 .g-q{margin:14px 0 2px;font-weight:600}
+.g-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .g-sug{margin-top:2px}
 .g-sug .chip{min-height:36px;padding:0 14px;font-size:.875rem}
 .g-arena{position:relative;height:210px;border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
@@ -1208,7 +1209,7 @@ const STEPS = [
   { k: "bub", n: 3, t: "Escucha 3 sonidos, aunque sean lejanos o muy suaves. Atrapa una burbuja cada vez que notes uno." },
   { k: "chips", max: 2, t: "Busca 2 olores. Si no encuentras, recuerda uno que te guste. Elige los que notes.", o: ["Comida", "Café", "Lluvia", "Tierra mojada", "Madera", "Jabón", "Flores", "Pasto", "Perfume", "Ropa limpia", "Pan", "Fruta", "Té", "Canela", "Vainilla", "Chocolate", "Limón", "Menta", "Humo", "Velas", "Mar", "Cuero", "Libros", "Mi piel", "Mi shampoo", "Cloro", "Aire fresco", "Ninguno, recordé uno"] },
   { k: "write", n: 1, t: "Nota 1 sabor en tu boca, o escríbete una frase amable.", ph: "Un sabor o una frase amable" },
-  { k: "final", t: "Toma un respiro largo. Si quieres, hazlo con el círculo. Luego cuéntate cómo está tu cuerpo." }
+  { k: "final", t: "Ya casi terminamos. ¿Cómo está tu cuerpo ahora?" }
 ];
 let gi = 0;
 const gAns = [];
@@ -1291,16 +1292,6 @@ function renderGround(foco){
     }
     gIn.appendChild(arena); gIn.appendChild(gHint(s, a));
   }else{
-    const orb = gEl("button", "g-breath", "Respirar conmigo"); orb.type = "button";
-    const run = function(){
-      if(orb.dataset.on) return; orb.dataset.on = "1";
-      orb.classList.add("go"); orb.textContent = "Inhala…";
-      setTimeout(function(){ orb.textContent = "Exhala despacio…"; }, 4000);
-      setTimeout(function(){ orb.classList.remove("go"); orb.textContent = "Respirar otra vez"; delete orb.dataset.on; }, 10000);
-    };
-    orb.addEventListener("click", run);
-    gIn.appendChild(orb);
-    gIn.appendChild(gEl("p", "g-q", "¿Cómo está tu cuerpo ahora?"));
     const row = gEl("div", "g-chips");
     ["Más calmo", "Igual", "Aún tenso"].forEach(function(name){
       const b = gEl("button", "chip", name); b.type = "button";
@@ -1309,20 +1300,28 @@ function renderGround(foco){
       row.appendChild(b);
     });
     gIn.appendChild(row);
-    const chg = gEl("input", "g-in"); chg.type = "text"; chg.maxLength = 80; chg.autocomplete = "off";
-    chg.placeholder = "Si quieres, escribe qué notas distinto"; chg.value = a[1] || ""; chg.setAttribute("aria-label", "Qué notas distinto");
-    chg.addEventListener("input", function(){ a[1] = chg.value; });
-    gIn.appendChild(chg);
-    const parts = [];
-    (gAns[0] || []).forEach(function(v){ if(v && v.trim()) parts.push(v.trim()); });
-    if(parts.length) gIn.appendChild(gEl("p", "g-sum", "Esto fue lo que viste: " + parts.join(", ") + "."));
+    const r = a[0];
+    if(r){
+      const msg = {
+        "Más calmo": "Qué bueno que te sientas más calmo. Puedes quedarte con esa calma o contarlo en la conversación.",
+        "Igual": "Está bien, a veces toma un rato. Prueba una respiración guiada o repite el ejercicio con calma.",
+        "Aún tenso": "Gracias por decirlo. Prueba una respiración guiada, repite el ejercicio o cuéntaselo a Remanso."
+      }[r];
+      gIn.appendChild(gEl("p", "g-sum", msg));
+      if(r !== "Más calmo"){
+        const acts = gEl("div", "g-acts");
+        const br = gEl("button", "btn", "Ir a Respirar"); br.type = "button";
+        br.addEventListener("click", function(){ switchTab("breath"); });
+        acts.appendChild(br); gIn.appendChild(acts);
+      }
+    }
   }
   Array.prototype.forEach.call(gProg.children, function(el, i){ el.className = i <= gi ? "on" : ""; });
   const last = gi === STEPS.length - 1;
   gBack.hidden = gi === 0;
   gNext.textContent = last ? "Repetir" : "Siguiente";
   gNext.disabled = false;
-  gTalk.hidden = !last;
+  gTalk.hidden = !(last && (gAns[STEPS.length - 1] || [])[0]);
 }
 gNext.addEventListener("click", function(){
   if(gi === STEPS.length - 1){ gi = 0; gAns.length = 0; } else gi++;
