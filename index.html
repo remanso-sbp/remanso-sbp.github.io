@@ -245,6 +245,14 @@ body:has(#splash) dialog{visibility:hidden}
 .msg.bot:not(.summary){align-self:flex-start;max-width:86%;padding:10px 14px;border-radius:18px 18px 18px 4px;background:var(--surface);border:1px solid var(--line)}
 .msg.bot:not(.summary)::before{display:none}
 .len-hint{margin:6px 6px 0;font-size:.8rem;color:var(--muted)}
+.msg.user{position:relative}
+.edit-btn{position:absolute;left:-36px;bottom:-2px;width:36px;height:36px;display:grid;place-items:center;background:none;border:none;color:var(--muted);opacity:.65;border-radius:50%}
+.edit-btn svg{width:16px;height:16px}
+.msg.user.no-edit .edit-btn,.busy .edit-btn,.msg.user.editing .edit-btn,.msg.user.editing .mt{display:none}
+.msg.user.editing{align-self:stretch;max-width:100%}
+.edit-ta{display:block;width:100%;min-height:44px;resize:none;border:none;outline:none;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.4;padding:0;margin:0}
+.edit-actions{display:flex;gap:14px;align-items:center;margin-top:8px}
+.edit-save{min-height:40px;padding:0 16px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:.9rem}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -636,11 +644,73 @@ function nearBottom(){ return log.scrollHeight - log.scrollTop - log.clientHeigh
 function toBottom(){ log.scrollTop = log.scrollHeight; }
 function append(el){ const nb = nearBottom(); log.appendChild(el); if(nb) toBottom(); return el; }
 
+const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 function addUser(text){
   const d = document.createElement("div");
-  d.className = "msg user"; d.textContent = text;
+  d.className = "msg user";
+  const s = document.createElement("span"); s.className = "mt"; s.textContent = text; d.appendChild(s);
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "edit-btn"; b.setAttribute("aria-label", "Editar mensaje"); b.innerHTML = PENCIL;
+  b.addEventListener("click", function(){ startEdit(d); });
+  d.appendChild(b);
   const nb = true; log.appendChild(d); if(nb) toBottom();
   return d;
+}
+/* Editar un mensaje ya enviado: se borra lo que venía después y Remanso responde de nuevo. */
+function userEls(){ return Array.prototype.slice.call(log.querySelectorAll(".msg.user")); }
+function posiciones(arr, pred){ const r = []; arr.forEach(function(x, i){ if(pred(x)) r.push(i); }); return r; }
+function refreshEditable(){
+  log.classList.toggle("busy", !!state.busy);
+  const els = userEls(), U = state.turns.filter(function(t){ return t.role === "user"; }).length;
+  els.forEach(function(el, i){ el.classList.toggle("no-edit", (els.length - 1 - i) >= U); });
+}
+function cancelEdit(d){
+  const ta = d.querySelector(".edit-ta"), ac = d.querySelector(".edit-actions");
+  if(ta) ta.remove(); if(ac) ac.remove();
+  d.classList.remove("editing");
+}
+function startEdit(d){
+  if(state.busy || d.classList.contains("editing") || d.classList.contains("no-edit")) return;
+  const old = d.querySelector(".mt").textContent;
+  d.classList.add("editing");
+  const ta = document.createElement("textarea");
+  ta.className = "edit-ta"; ta.value = old; ta.maxLength = 6000; ta.setAttribute("aria-label", "Editar tu mensaje");
+  const ac = document.createElement("div"); ac.className = "edit-actions";
+  const ok = document.createElement("button"); ok.type = "button"; ok.className = "edit-save"; ok.textContent = "Guardar y responder";
+  const no = document.createElement("button"); no.type = "button"; no.className = "link"; no.textContent = "Cancelar";
+  ac.appendChild(ok); ac.appendChild(no);
+  function fit(){ ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 200) + "px"; }
+  ta.addEventListener("input", fit);
+  ta.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ e.preventDefault(); cancelEdit(d); }
+    else if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); applyEdit(d, ta.value); }
+  });
+  ok.addEventListener("click", function(){ applyEdit(d, ta.value); });
+  no.addEventListener("click", function(){ cancelEdit(d); });
+  d.appendChild(ta); d.appendChild(ac); fit();
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+async function applyEdit(d, text){
+  text = (text || "").trim();
+  const old = d.querySelector(".mt").textContent;
+  if(!text || text === old || state.busy){ cancelEdit(d); return; }
+  const els = userEls(), fromEnd = els.length - 1 - els.indexOf(d);
+  const uT = posiciones(state.turns, function(t){ return t.role === "user"; });
+  const tIdx = uT[uT.length - 1 - fromEnd];
+  if(tIdx === undefined){ cancelEdit(d); return; }
+  const uI = posiciones(state.items, function(t){ return t.t === "user"; });
+  const iIdx = uI[uI.length - 1 - fromEnd];
+  while(d.nextSibling) d.nextSibling.remove();
+  state.gen++;
+  state.turns = state.turns.slice(0, tIdx); state.turns.push({ role: "user", content: text });
+  state.items = iIdx === undefined ? state.items : state.items.slice(0, iIdx);
+  state.items.push({ t: "user", x: text });
+  state.gapNote = "";
+  d.querySelector(".mt").textContent = text;
+  cancelEdit(d);
+  save();
+  if(RISK.test(norm(text))) addCrisis();
+  await respond();
 }
 function addBot(){
   const d = document.createElement("div");
@@ -686,6 +756,7 @@ function setBusy(b){
   updateTail();
 }
 function updateTail(){
+  refreshEditable();
   const n = state.turns.filter(function(t){ return t.role === "user"; }).length;
   tail.hidden = state.busy || n === 0;
   sumBtn.hidden = n < 3;
@@ -1207,7 +1278,7 @@ async function maybeCompress(){
       let rest = state.turns.slice(cut);
       while(rest.length && rest[0].role !== "user") rest = rest.slice(1);
       state.memory = mem; state.turns = rest;
-      save();
+      save(); refreshEditable();
     }
   }catch(e){ /* la memoria se reintenta en la próxima respuesta */ }
   finally{ compressing = false; }
