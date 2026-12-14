@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Remanso">
 <meta property="og:locale" content="es_CL">
-<meta property="og:title" content="Remanso · Calma cuando todo abruma">
+<meta property="og:title" content="Remanso · Tu acompañante emocional">
 <meta property="og:description" content="Remanso es un acompañante de IA para momentos de abrumo: conversación, respiración guiada y anclaje al presente.">
 <meta property="og:url" content="https://remanso-sbp.github.io/">
 <meta property="og:image" content="https://remanso-sbp.github.io/og-image.jpg">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo de Remanso, acompañante emocional">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Remanso · Calma cuando todo abruma">
+<meta name="twitter:title" content="Remanso · Tu acompañante emocional">
 <meta name="twitter:description" content="Remanso es un acompañante de IA para momentos de abrumo: conversación, respiración guiada y anclaje al presente.">
 <meta name="twitter:image" content="https://remanso-sbp.github.io/og-image.jpg">
 <link rel="manifest" href="manifest.json">
@@ -85,8 +85,8 @@ button{cursor:pointer}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 6px}
 .brand{display:flex;align-items:center;gap:10px;font-family:Newsreader,Georgia,serif;font-size:1.5rem;font-weight:500;letter-spacing:.01em}
-.mark{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 14px 4px var(--halo)}
-.help-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:var(--danger-bg);color:var(--danger);font-weight:600;font-size:.9375rem}
+.mark{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 14px 4px var(--halo)}
+.help-btn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:var(--danger-bg);color:var(--danger);font-weight:600;font-size:.9375rem}
 .help-btn svg{width:18px;height:18px;flex:none}
 
 /* tabs */
@@ -103,6 +103,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .empty h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:2.125rem;line-height:1.15;margin:18px 0 10px}
 .empty p{margin:0 0 20px;color:var(--muted);max-width:34rem}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
+.purpose{margin:0 0 8px;font-size:.84rem;font-weight:500;color:var(--muted);letter-spacing:.01em}
+.ctry{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.92rem;color:var(--muted,inherit)}
+.ctry select{flex:1;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit}
+.brand{min-width:0}
+.brand .tagline{font-family:Figtree,system-ui,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:0;line-height:1.2;max-width:6.2rem;opacity:.72}
+@media (max-width:370px){.brand .tagline{font-size:.66rem;max-width:4.8rem}.help-btn{padding:0 12px}}
 .chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500}
 .chip:hover{border-color:var(--glow-b)}
 .msg{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -198,11 +204,11 @@ body:has(#splash) dialog{visibility:hidden}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-orb"></div><div class="sp-nm">Remanso</div><div class="sp-tg">Calma cuando todo abruma</div></div>
+<div id="splash" aria-hidden="true"><div class="sp-orb"></div><div class="sp-nm">Remanso</div><div class="sp-tg">Tu acompañante emocional</div></div>
 <script>(function(){var s=document.getElementById("splash");var standalone=false;try{standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;}catch(e){}var seen=false;try{seen=sessionStorage.getItem("remanso_splash")==="1";}catch(e){}if(!standalone||seen){s.parentNode.removeChild(s);return;}try{sessionStorage.setItem("remanso_splash","1");}catch(e){}var t0=Date.now();function hide(){var w=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){s.className="out";setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},700);},w);}if(document.readyState==="complete")hide();else window.addEventListener("load",hide);setTimeout(hide,4000);})();</script>
 <div id="app">
   <header>
-    <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso</div>
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso<span class="tagline">Tu acompañante emocional</span></div>
     <button class="help-btn" id="helpBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       Ayuda urgente
@@ -219,6 +225,7 @@ body:has(#splash) dialog{visibility:hidden}
   <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
     <div class="log" id="log" role="log" aria-label="Conversación">
       <div class="empty" id="empty">
+        <p class="purpose">Conversar · Para desahogarte y ponerle nombre a lo que sientes.</p>
         <h1>¿Cómo llegas hoy?</h1>
         <p>Cuéntame en una sola oración cómo te sientes. No hay prisa y no hay respuestas correctas.</p>
       </div>
@@ -246,6 +253,7 @@ body:has(#splash) dialog{visibility:hidden}
 
   <!-- RESPIRAR -->
   <section class="panel scroll tool" id="panel-breath" role="tabpanel" aria-labelledby="tab-breath" hidden>
+    <p class="purpose">Respirar · Para calmar el cuerpo cuando sientes ansiedad, tensión o agobio.</p>
     <h2>Respirar</h2>
     <p class="lead">Te hago tres preguntas rápidas y elijo por ti el ritmo y la duración. Inhala por la nariz y suelta el aire despacio por la boca.</p>
     <div id="setup">
@@ -290,6 +298,7 @@ body:has(#splash) dialog{visibility:hidden}
 
   <!-- ANCLARME -->
   <section class="panel scroll tool" id="panel-ground" role="tabpanel" aria-labelledby="tab-ground" hidden>
+    <p class="purpose">Anclarme · Para volver al presente cuando tu mente va muy rápido.</p>
     <h2>Anclarme al presente</h2>
     <p class="lead">Cuando la cabeza va muy rápido, los sentidos te devuelven al aquí y ahora. Ve a tu ritmo.</p>
     <div id="groundStep" class="step-text" aria-live="polite"></div>
@@ -330,16 +339,74 @@ const norm = (s)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(
 
 /* ---------- crisis ---------- */
 const RISK = /suicid|quitarme la vida|quitarse la vida|matarme|me quiero morir|quiero morir|no quiero vivir|no quiero seguir viviendo|acabar con todo|acabar con mi vida|terminar con mi vida|hacerme dano|autolesi|cortarme|no vale la pena vivir|mejor sin mi/;
+/* Números por país. Cada entrada: [texto visible, número para marcar, descripción].
+   Solo se incluyen líneas verificadas en fuentes oficiales; para el resto de países se muestra una guía general. */
+const E112 = ["112","112","Emergencias."], E911 = ["911","911","Emergencias."];
+const AYUDA = {
+  CL:{n:"Chile", l:[["*4141","*4141","Prevención del suicidio (Minsal), 24 horas. Gratis desde celular."],["600 360 7777","6003607777","Salud Responde (Minsal). Elige la opción de salud mental para orientación y contención."],["131","131","Ambulancia (SAMU)."],["133","133","Carabineros."]]},
+  ES:{n:"España", l:[["024","024","Línea de atención a la conducta suicida (Ministerio de Sanidad). Gratuita y confidencial, las 24 horas."],E112]},
+  AR:{n:"Argentina", l:[["0800 999 0091","08009990091","Línea nacional de orientación y apoyo en urgencias de salud mental (Ministerio de Salud). Gratuita, 24 horas."],["135","135","Prevención del suicidio (Centro de Asistencia al Suicida). Gratis en Buenos Aires y el Gran Buenos Aires. Desde el resto del país, (011) 5275-1135."],E911]},
+  MX:{n:"México", l:[["800 911 2000","8009112000","Línea de la Vida (Secretaría de Salud). Salud mental y adicciones, gratuita y confidencial, las 24 horas."],E911]},
+  CO:{n:"Colombia", l:[["106","106","Línea 106 de orientación en salud mental (Ministerio de Salud)."],["123","123","Línea de emergencias."]]},
+  UY:{n:"Uruguay", l:[["0800 0767","08000767","Línea Vida, prevención del suicidio, gratuita, 24 horas. Desde celular, *0767."],["0800 1920","08001920","Línea de apoyo emocional, gratuita, 24 horas."],E911]},
+  PE:{n:"Perú", l:[["113","113","Línea 113 Salud (Minsa)."],["105","105","Policía."],["106","106","Ambulancia (SAMU)."]]},
+  EC:{n:"Ecuador", l:[["171","171","Línea 171, opción 6: asistencia en salud mental (Ministerio de Salud Pública)."],E911]},
+  CR:{n:"Costa Rica", l:[["2272 3774","22723774","Colegio de Profesionales en Psicología de Costa Rica."],E911]},
+  PA:{n:"Panamá", l:[E911]}, PY:{n:"Paraguay", l:[E911]}, DO:{n:"República Dominicana", l:[E911]},
+  SV:{n:"El Salvador", l:[E911]}, HN:{n:"Honduras", l:[E911]}, VE:{n:"Venezuela", l:[E911]},
+  US:{n:"Estados Unidos", l:[["988","988","988 Suicide & Crisis Lifeline, llamada o mensaje de texto. Hay atención en español."],E911]},
+  CA:{n:"Canadá", l:[["988","988","Línea de crisis y prevención del suicidio, llamada o texto, 24 horas."],E911]},
+  GB:{n:"Reino Unido", l:[["116 123","116123","Samaritans, gratuita. Atención en inglés."],["999","999","Emergencias (también 112)."]]},
+  BR:{n:"Brasil", l:[["188","188","Centro de Valorização da Vida (CVV). Atención en portugués."],["192","192","Ambulancia (SAMU)."],["190","190","Policía."]]},
+  PT:{n:"Portugal", l:[["213 544 545","213544545","SOS Voz Amiga. Atención en portugués."],E112]},
+  FR:{n:"Francia", l:[["3114","3114","Número nacional de prevención del suicidio, 24 horas. Atención en francés."],E112]},
+  DE:{n:"Alemania", l:[["0800 111 0111","08001110111","TelefonSeelsorge, gratuita. Atención en alemán."],E112]},
+  IT:{n:"Italia", l:[["06 77208977","0677208977","Samaritans Onlus. Atención en italiano."],E112]}
+};
+const AYUDA_ORDEN = Object.keys(AYUDA).sort(function(a,b){ return AYUDA[a].n.localeCompare(AYUDA[b].n,"es"); });
+let paisAyuda = null;     // código del país detectado o elegido
+let paisElegido = false;  // true si lo eligió la persona
+try{ const g = localStorage.getItem("remanso_country"); if(g && AYUDA[g]){ paisAyuda = g; paisElegido = true; } }catch(e){}
+function paisPorIdioma(){
+  try{
+    const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for(const l of langs){ const m = /[-_]([A-Za-z]{2})$/.exec(l || ""); if(m && AYUDA[m[1].toUpperCase()]) return m[1].toUpperCase(); }
+  }catch(e){}
+  return null;
+}
+if(!paisAyuda) paisAyuda = paisPorIdioma();
+/* El país se deduce de la conexión (solo el código de 2 letras, sin guardar nada) y nunca pisa lo que la persona eligió. */
+function detectarPais(){
+  if(paisElegido || !CHAT_ENDPOINT || typeof fetch !== "function") return;
+  try{
+    fetch(CHAT_ENDPOINT.replace(/\/+$/,"") + "/geo", { method:"GET" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if(j && j.country && AYUDA[j.country] && !paisElegido) paisAyuda = j.country; })
+      .catch(function(){});
+  }catch(e){}
+}
 function crisisHTML(){
-  return '<p class="c-title">Tu seguridad es lo primero.</p>'
-   + '<p>Si estás en peligro o piensas en hacerte daño, habla ahora con alguien:</p>'
-   + '<ul class="lines">'
-   + '<li><a href="tel:*4141"><span class="num">*4141</span><span class="desc">Prevención del suicidio (Minsal), 24 horas. Gratis desde celular.</span></a></li>'
-   + '<li><a href="tel:6003607777"><span class="num">600 360 7777</span><span class="desc">Salud Responde (Minsal). Elige la opción de salud mental para orientación y contención.</span></a></li>'
-   + '<li><a href="tel:131"><span class="num">131</span><span class="desc">Ambulancia (SAMU).</span></a></li>'
-   + '<li><a href="tel:133"><span class="num">133</span><span class="desc">Carabineros.</span></a></li>'
-   + '</ul>'
-   + '<p class="small">Si estás fuera de Chile, llama al número de emergencias de tu país. Si puedes, avisa a alguien cercano para que esté contigo.</p>';
+  const c = paisAyuda && AYUDA[paisAyuda];
+  let html = '<p class="c-title">Tu seguridad es lo primero.</p>'
+   + '<p>Si estás en peligro o piensas en hacerte daño, habla ahora con alguien:</p>';
+  if(c){
+    html += '<p class="small"><strong>Ayuda en ' + c.n + '</strong></p><ul class="lines">';
+    c.l.forEach(function(x){
+      html += '<li><a href="tel:' + x[1] + '"><span class="num">' + x[0] + '</span><span class="desc">' + x[2] + '</span></a></li>';
+    });
+    html += '</ul>';
+  } else {
+    html += '<ul class="lines"><li><span class="num">112 · 911</span><span class="desc">Número de emergencias. Elige tu país abajo para ver los números de tu zona.</span></li></ul>';
+  }
+  html += '<p class="small">¿No estás en ' + (c ? c.n : 'ese país') + '? Toca <strong>Ayuda urgente</strong> arriba y elige el tuyo. '
+   + 'Más líneas de ayuda en el mundo en <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>. '
+   + 'Si puedes, avisa a alguien cercano para que esté contigo.</p>';
+  return html;
+}
+function paisSelectorHTML(){
+  let o = '<option value=""' + (paisAyuda ? '' : ' selected') + '>Otro país o no lo sé</option>';
+  AYUDA_ORDEN.forEach(function(k){ o += '<option value="' + k + '"' + (k === paisAyuda ? ' selected' : '') + '>' + AYUDA[k].n + '</option>'; });
+  return '<label class="ctry">País <select id="ctrySel" aria-label="País para mostrar los números de ayuda">' + o + '</select></label>';
 }
 
 /* ---------- prompts ---------- */
@@ -358,7 +425,7 @@ const RULES = [
 "- Si la persona parece depender de ti o estar muy sola, valora tu compañía con sobriedad e invítala a apoyarse también en personas reales. Si el malestar es intenso, persistente o afecta su vida diaria, sugiere con calidez hablar con un psicólogo o médico, sin presionar y sin repetirlo en cada mensaje.",
 "- Si preguntan qué eres, di con honestidad que eres una IA.",
 "",
-"Riesgo: si hay señales, explícitas o implícitas, de suicidio, autolesión, abuso, violencia o peligro inmediato, baja el ritmo y responde con calidez y claridad. Si no está claro, pregunta directamente por la seguridad de la persona. Anímala a contactar ahora a alguien de confianza y a las ayudas de emergencia (en Chile: línea *4141 de prevención del suicidio, Salud Responde 600 360 7777, emergencias 131 o 133). Nunca des métodos ni detalles sobre cómo hacerse daño. Termina esa respuesta con la marca exacta [[CRISIS]] en una línea final aparte. No uses esa marca en ningún otro caso."
+"Riesgo: si hay señales, explícitas o implícitas, de suicidio, autolesión, abuso, violencia o peligro inmediato, baja el ritmo y responde con calidez y claridad. Si no está claro, pregunta directamente por la seguridad de la persona. Anímala a contactar ahora a alguien de confianza y a las ayudas de emergencia (la app le mostrará los números de emergencia y de ayuda de su país en una tarjeta junto a tu respuesta; no cites ni inventes números de teléfono). Nunca des métodos ni detalles sobre cómo hacerse daño. Termina esa respuesta con la marca exacta [[CRISIS]] en una línea final aparte. No uses esa marca en ningún otro caso."
 ].join("\n");
 
 const SUMMARY_RULES = [
@@ -366,7 +433,7 @@ const SUMMARY_RULES = [
 "1) Lo que escuché: 2 o 3 frases con lo esencial de lo que la persona vivió y sintió.",
 "2) Algo pequeño que podrías probar hoy o esta semana: una sola idea concreta.",
 "3) Para llevar a un profesional o a alguien de confianza: 1 o 2 frases sobre lo que podrías contarle, si lo sientes útil.",
-"No diagnostiques ni uses etiquetas clínicas. Si hubo señales de riesgo, recuérdale con calidez que puede pedir ayuda al *4141 o a Salud Responde 600 360 7777."
+"No diagnostiques ni uses etiquetas clínicas. Si hubo señales de riesgo, recuérdale con calidez que puede pedir ayuda a una línea de ayuda o a los servicios de emergencia de su país, sin citar números de teléfono."
 ].join("\n");
 
 /* ---------- state & elements ---------- */
@@ -864,10 +931,20 @@ renderGround();
 /* ---------- dialogs ---------- */
 const crisisDlg = $("crisisDlg"), introDlg = $("introDlg");
 function openDialog(d){ try{ d.showModal(); }catch(e){ d.setAttribute("open",""); } }
+function renderAyuda(){
+  $("crisisBody").innerHTML = paisSelectorHTML() + '<div class="crisis">' + crisisHTML() + '</div>';
+  $("ctrySel").addEventListener("change", function(){
+    const v = this.value;
+    if(v && AYUDA[v]){ paisAyuda = v; paisElegido = true; try{ localStorage.setItem("remanso_country", v); }catch(e){} }
+    else { paisAyuda = null; paisElegido = true; try{ localStorage.removeItem("remanso_country"); }catch(e){} }
+    renderAyuda(); const s = $("ctrySel"); if(s) s.focus();
+  });
+}
 $("helpBtn").addEventListener("click", function(){
-  $("crisisBody").innerHTML = '<div class="crisis">' + crisisHTML() + '</div>';
+  renderAyuda();
   openDialog(crisisDlg);
 });
+detectarPais();
 $("crisisClose").addEventListener("click", function(){ crisisDlg.close(); });
 $("aboutBtn").addEventListener("click", function(){ openDialog(introDlg); });
 introDlg.addEventListener("cancel", function(e){ e.preventDefault(); });

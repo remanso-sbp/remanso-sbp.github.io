@@ -18,7 +18,7 @@ function corsFor(origin, env) {
   return {
     "Access-Control-Allow-Origin": origin,
     "Vary": "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
   };
@@ -47,6 +47,11 @@ export default {
     const cors = corsFor(request.headers.get("Origin"), env);
     if (!cors) return reply({ code: "forbidden" }, 403, null);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (request.method === "GET" && new URL(request.url).pathname === "/geo") {
+      // Solo el país (código de 2 letras) que Cloudflare deduce de la conexión. No se guarda ni se registra nada.
+      const c = request.cf && typeof request.cf.country === "string" ? request.cf.country.toUpperCase() : "";
+      return reply({ country: /^[A-Z]{2}$/.test(c) ? c : null }, 200, cors);
+    }
     if (request.method !== "POST") return reply({ code: "method_not_allowed" }, 405, cors);
 
     const raw = await request.text();
