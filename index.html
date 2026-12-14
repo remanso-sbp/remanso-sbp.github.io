@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remanso</title>
+<meta name="theme-color" content="#0D2126">
+<meta name="description" content="Remanso es un acompañante de IA para momentos de abrumo: conversación, respiración guiada y anclaje al presente.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Remanso">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F4; --surface:#F8FAFB; --ink:#112B33; --muted:#4A646D; --line:#C3D1D8;
+  --user-bg:#DAE6EC; --primary:#17434B; --on-primary:#F4F8F8;
+  --glow-a:#F7CC7E; --glow-b:#E39A3B; --halo:rgba(227,154,59,.30); --orb-ink:#1E1608;
+  --danger:#8A2F2F; --danger-bg:#F6E4E0; --focus:#1B6E7A;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D2126; --surface:#14303A; --ink:#E7F0EF; --muted:#9BB4B7; --line:#24454D;
+    --user-bg:#1B3F49; --primary:#F0B866; --on-primary:#241705;
+    --glow-a:#FFE2A8; --glow-b:#F0A94A; --halo:rgba(240,184,102,.24); --orb-ink:#1E1608;
+    --danger:#F3B4AC; --danger-bg:#3A2323; --focus:#F0B866;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D2126; --surface:#14303A; --ink:#E7F0EF; --muted:#9BB4B7; --line:#24454D;
+  --user-bg:#1B3F49; --primary:#F0B866; --on-primary:#241705;
+  --glow-a:#FFE2A8; --glow-b:#F0A94A; --halo:rgba(240,184,102,.24); --orb-ink:#1E1608;
+  --danger:#F3B4AC; --danger-bg:#3A2323; --focus:#F0B866;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+
+#app{height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;min-height:0}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Newsreader,Georgia,serif;font-size:1.5rem;font-weight:500;letter-spacing:.01em}
+.mark{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 14px 4px var(--halo)}
+.help-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:var(--danger-bg);color:var(--danger);font-weight:600;font-size:.9375rem}
+.help-btn svg{width:18px;height:18px;flex:none}
+
+/* tabs */
+.tabs{display:flex;gap:6px;padding:0 18px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:none;border-bottom:3px solid transparent;padding:12px 10px 9px;min-height:44px;color:var(--muted);font-weight:500;font-size:1rem}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--glow-b);font-weight:600}
+
+/* panels */
+.panel{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{overflow-y:auto;padding:22px 18px 28px}
+
+/* chat */
+.log{flex:1;overflow-y:auto;padding:18px 18px 12px;display:flex;flex-direction:column;gap:18px}
+.empty h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:2.125rem;line-height:1.15;margin:18px 0 10px}
+.empty p{margin:0 0 20px;color:var(--muted);max-width:34rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.chip:hover{border-color:var(--glow-b)}
+.msg{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.user{align-self:flex-end;max-width:86%;background:var(--user-bg);padding:10px 15px;border-radius:18px 18px 4px 18px}
+.msg.bot{align-self:flex-start;max-width:36rem;position:relative;padding-left:22px;font-family:Newsreader,Georgia,serif;font-size:1.1875rem;line-height:1.6}
+.msg.bot::before{content:"";position:absolute;left:3px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--glow-b);box-shadow:0 0 10px 3px var(--halo)}
+.msg.summary{border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px 22px;background:var(--surface)}
+.msg.summary::before{display:none}
+.msg.summary .sum-title{display:block;font-family:Figtree,system-ui,sans-serif;font-weight:600;font-size:.9375rem;color:var(--muted);margin-bottom:8px}
+.msg.summary .sum-body{display:block}
+.dots{display:inline-flex;gap:6px;padding:10px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.notice{align-self:flex-start;max-width:36rem;color:var(--muted);font-size:.9375rem;border-left:3px solid var(--line);padding:2px 0 2px 12px}
+.notice button{margin-top:8px;display:block}
+.crisis{align-self:stretch;background:var(--danger-bg);border-radius:16px;padding:16px 18px;max-width:36rem}
+.crisis p{margin:0 0 10px}
+.crisis .c-title{font-family:Newsreader,Georgia,serif;font-size:1.25rem;font-weight:500}
+.lines{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.lines a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-height:44px;padding:10px 12px;border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
+.lines .num{flex:none;font-weight:600;font-size:1.125rem;min-width:12.5ch;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lines .desc{flex:1 1 11rem;font-size:.9375rem;color:var(--muted)}
+.crisis .small{font-size:.9375rem;color:var(--muted);margin-bottom:0}
+
+.tail{display:flex;gap:18px;padding:0 18px 4px}
+.link{background:none;border:none;padding:10px 0;min-height:44px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:.9375rem}
+.composer{padding:6px 14px 4px}
+.row{display:flex;align-items:flex-end;gap:8px}
+textarea#box{flex:1;resize:none;max-height:160px;min-height:48px;padding:12px 16px;border-radius:24px;border:1px solid var(--line);background:var(--surface);line-height:1.4}
+textarea#box::placeholder{color:var(--muted)}
+.round{flex:none;width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+.round svg{width:22px;height:22px}
+.fine{padding:4px 18px 12px;font-size:.8125rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.fine .link{font-size:.8125rem;min-height:32px;padding:4px 0}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+/* tools */
+.tool h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:1.875rem;line-height:1.15;margin:0 0 8px}
+.tool p.lead{margin:0 0 18px;color:var(--muted);max-width:34rem}
+.stage{position:relative;width:min(280px,78vw);aspect-ratio:1;margin:16px auto 8px;display:grid;place-items:center}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 80px 24px var(--halo);transform:scale(.62);transition-property:transform;transition-timing-function:ease-in-out}
+.orb-label{position:relative;text-align:center;padding:0 16%;line-height:1.15;font-family:Newsreader,Georgia,serif;font-size:1.75rem;color:var(--orb-ink);font-weight:500}
+.center{text-align:center}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 12px}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.chip:disabled{opacity:.5;cursor:default}
+.quiz,.hint{max-width:34rem}
+.quiz{margin:0 auto 8px}
+.q-step{margin:0 0 4px;font-size:.875rem;color:var(--muted)}
+.q-text{margin:0 0 12px;font-family:Newsreader,Georgia,serif;font-size:1.375rem;line-height:1.3}
+.q-opts{display:grid;gap:8px}
+.q-opts .chip{width:100%;text-align:left;padding:10px 18px;border-radius:16px}
+.plan-title{font-family:Newsreader,Georgia,serif;font-size:1.375rem;color:var(--ink);margin-bottom:6px!important}
+.q-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
+#manual{margin-top:10px}
+.hint{max-width:34rem;margin:4px auto 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:.9375rem;color:var(--muted)}
+.hint p{margin:0 0 8px}
+.hint p:last-child{margin-bottom:0}
+.hint strong{color:var(--ink);font-weight:600}
+.status{min-height:1.5em;color:var(--muted);margin:6px 0 0}
+.step-text{font-family:Newsreader,Georgia,serif;font-size:1.625rem;line-height:1.35;margin:18px 0 6px;max-width:28rem}
+.progress{display:flex;gap:8px;margin:20px 0 0}
+.progress i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.progress i.on{background:var(--glow-b)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* dialogs */
+dialog{border:none;border-radius:22px;background:var(--surface);color:var(--ink);width:min(92vw,520px);padding:24px 24px 20px;max-height:88%;overflow:auto}
+dialog::backdrop{background:rgba(5,15,18,.62)}
+dialog h2{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:1.75rem;margin:0 0 12px}
+dialog p{margin:0 0 12px}
+dialog .crisis{background:transparent;padding:0;max-width:none}
+
+@media (prefers-reduced-motion:reduce){
+  .dots i{animation:none;opacity:.7}
+  .orb{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso</div>
+    <button class="help-btn" id="helpBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Ayuda urgente
+    </button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" data-tab="chat">Conversar</button>
+    <button class="tab" role="tab" id="tab-breath" aria-selected="false" aria-controls="panel-breath" tabindex="-1" data-tab="breath">Respirar</button>
+    <button class="tab" role="tab" id="tab-ground" aria-selected="false" aria-controls="panel-ground" tabindex="-1" data-tab="ground">Anclarme</button>
+  </div>
+
+  <!-- CONVERSAR -->
+  <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+    <div class="log" id="log" role="log" aria-label="Conversación">
+      <div class="empty" id="empty">
+        <h1>¿Cómo llegas hoy?</h1>
+        <p>Elige lo que más se parece o cuéntalo con tus palabras. No hay prisa y no hay respuestas correctas.</p>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div class="tail" id="tail" hidden>
+      <button class="link" id="sumBtn" type="button" hidden>Resumir esta conversación</button>
+      <button class="link" id="resetBtn" type="button">Borrar y empezar de nuevo</button>
+    </div>
+    <div class="composer">
+      <div class="row">
+        <textarea id="box" rows="1" placeholder="Escribe lo que necesites decir" aria-label="Tu mensaje"></textarea>
+        <button class="round" id="send" type="button" aria-label="Enviar mensaje">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+        <button class="round" id="stop" type="button" aria-label="Detener respuesta" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="fine">
+      <span>Remanso es una IA y no reemplaza a un profesional de salud mental. Tu conversación se guarda solo en este dispositivo.</span>
+      <button class="link" id="aboutBtn" type="button">Cómo funciona</button>
+    </div>
+  </section>
+
+  <!-- RESPIRAR -->
+  <section class="panel scroll tool" id="panel-breath" role="tabpanel" aria-labelledby="tab-breath" hidden>
+    <h2>Respirar</h2>
+    <p class="lead">Te hago tres preguntas rápidas y elijo por ti el ritmo y la duración. Inhala por la nariz y suelta el aire despacio por la boca.</p>
+    <div id="setup">
+      <div class="quiz" id="quiz">
+        <p class="q-step" id="qStep"></p>
+        <p class="q-text" id="qText"></p>
+        <div class="q-opts" id="qOpts"></div>
+        <button class="link" id="qBack" type="button" hidden>Atrás</button>
+      </div>
+      <div class="hint" id="plan" hidden>
+        <p class="plan-title" id="planTitle"></p>
+        <p id="planWhy"></p>
+        <p id="planNote"></p>
+        <div class="q-links">
+          <button class="link" id="planRedo" type="button">Responder de nuevo</button>
+          <button class="link" id="planManual" type="button" aria-expanded="false">Ajustar a mano</button>
+        </div>
+        <div id="manual" hidden>
+          <div class="opts" role="group" aria-label="Ritmo de respiración">
+            <button class="chip" type="button" data-mode="slow" aria-pressed="true">Lenta</button>
+            <button class="chip" type="button" data-mode="sigh" aria-pressed="false">Suspiro cíclico</button>
+          </div>
+          <div class="opts" role="group" aria-label="Duración">
+            <button class="chip" type="button" data-min="1" aria-pressed="true">1 min</button>
+            <button class="chip" type="button" data-min="3" aria-pressed="false">3 min</button>
+            <button class="chip" type="button" data-min="5" aria-pressed="false">5 min</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="orb" id="orb"></div>
+      <div class="orb-label" id="orbLabel">Listo</div>
+    </div>
+    <p class="status center" id="breathStatus" aria-live="polite"></p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn" id="breathStart" type="button" hidden>Empezar</button>
+      <button class="btn ghost" id="breathStop" type="button" hidden>Detener</button>
+      <button class="btn ghost" id="breathTalk" type="button" hidden>Contarlo en la conversación</button>
+    </div>
+  </section>
+
+  <!-- ANCLARME -->
+  <section class="panel scroll tool" id="panel-ground" role="tabpanel" aria-labelledby="tab-ground" hidden>
+    <h2>Anclarme al presente</h2>
+    <p class="lead">Cuando la cabeza va muy rápido, los sentidos te devuelven al aquí y ahora. Ve a tu ritmo.</p>
+    <div id="groundStep" class="step-text" aria-live="polite"></div>
+    <div class="progress" id="groundProgress" aria-hidden="true"></div>
+    <div class="actions">
+      <button class="btn ghost" id="groundBack" type="button">Atrás</button>
+      <button class="btn" id="groundNext" type="button">Siguiente</button>
+      <button class="btn ghost" id="groundTalk" type="button" hidden>Contarlo en la conversación</button>
+    </div>
+  </section>
+</div>
+
+<div class="sr" id="status" aria-live="polite"></div>
+
+<dialog id="crisisDlg" aria-labelledby="crisisTitle">
+  <h2 id="crisisTitle">Ayuda urgente</h2>
+  <div id="crisisBody"></div>
+  <div class="actions"><button class="btn" id="crisisClose" type="button">Cerrar</button></div>
+</dialog>
+
+<dialog id="introDlg" aria-labelledby="introTitle">
+  <h2 id="introTitle">Antes de empezar</h2>
+  <p>Remanso es un espacio para desahogarte y calmarte cuando lo necesites. Hablas con una IA, no con una persona: no diagnostica, no receta y no reemplaza a un psicólogo o psiquiatra.</p>
+  <p>Lo que escribas se envía a un servicio de inteligencia artificial (modelos de Cloudflare Workers AI) para generar las respuestas. La conversación se guarda solo en este dispositivo para que puedas retomarla, y puedes borrarla cuando quieras con <strong>Borrar y empezar de nuevo</strong>. Si compartes este dispositivo, otras personas podrían verla.</p>
+  <p>Si estás en peligro o piensas en hacerte daño, toca <strong>Ayuda urgente</strong> en cualquier momento.</p>
+  <div class="actions"><button class="btn" id="introOk" type="button">Entiendo, empezar</button></div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+const $ = (id)=>document.getElementById(id);
+const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+const norm = (s)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+/* ---------- crisis ---------- */
+const RISK = /suicid|quitarme la vida|quitarse la vida|matarme|me quiero morir|quiero morir|no quiero vivir|no quiero seguir viviendo|acabar con todo|acabar con mi vida|terminar con mi vida|hacerme dano|autolesi|cortarme|no vale la pena vivir|mejor sin mi/;
+function crisisHTML(){
+  return '<p class="c-title">Tu seguridad es lo primero.</p>'
+   + '<p>Si estás en peligro o piensas en hacerte daño, habla ahora con alguien:</p>'
+   + '<ul class="lines">'
+   + '<li><a href="tel:*4141"><span class="num">*4141</span><span class="desc">Prevención del suicidio (Minsal), 24 horas. Gratis desde celular.</span></a></li>'
+   + '<li><a href="tel:6003607777"><span class="num">600 360 7777</span><span class="desc">Salud Responde (Minsal). Elige la opción de salud mental para orientación y contención.</span></a></li>'
+   + '<li><a href="tel:131"><span class="num">131</span><span class="desc">Ambulancia (SAMU).</span></a></li>'
+   + '<li><a href="tel:133"><span class="num">133</span><span class="desc">Carabineros.</span></a></li>'
+   + '</ul>'
+   + '<p class="small">Si estás fuera de Chile, llama al número de emergencias de tu país. Si puedes, avisa a alguien cercano para que esté contigo.</p>';
+}
+
+/* ---------- prompts ---------- */
+const RULES = [
+"Eres \"Remanso\", un acompañante de IA para contención emocional. Hablas en español de Chile con tuteo, de forma cercana y sobria, sin chilenismos forzados. No eres psicólogo ni terapeuta y nunca dices serlo. No diagnosticas, no recetas ni opinas sobre medicación, y no reemplazas a un profesional.",
+"",
+"Tu trabajo es que la persona se sienta escuchada y un poco más estable al terminar de hablar.",
+"Cómo respondes:",
+"- Primero reconoce y refleja lo que la persona dijo con tus propias palabras, de forma específica. Evita frases hechas como \"entiendo cómo te sientes\" o \"es totalmente válido\".",
+"- El largo de tu respuesta depende de lo que la persona escribió y necesita, no de una medida fija. Si escribe una o dos líneas, un saludo o algo liviano, responde con una o dos frases. Si cuenta algo largo o cargado, o pide ayuda para entender lo que le pasa, desarróllalo más (varios párrafos cortos, hasta unas 250 palabras). Si está en crisis o muy activada, usa frases cortas y simples. Si pide algo explícito y más largo (un ejercicio paso a paso, ordenar sus ideas), dáselo completo. Nunca alargues con relleno ni repitas lo que ya dijiste, y no cortes lo que sí necesita ser extenso. Texto plano, sin títulos, sin negritas y sin emojis; solo usa una lista corta si das los pasos de un ejercicio.",
+"- Como máximo una pregunta por respuesta, abierta y suave. No interrogues.",
+"- Ayuda a ponerle nombre a lo que siente: ofrece una o dos palabras posibles (por ejemplo, \"suena a cansancio, quizás a frustración\") y deja que la persona corrija. Si lo que reflejaste no calza, ajusta sin defenderte. Mejor quedarte cerca de lo que dijo que inferir de más.",
+"- No des consejos si no los piden. Si ofreces algo, que sea una sola idea pequeña y concreta (una respiración, ponerle nombre a la emoción, un paso mínimo para hoy). Cuando haya ansiedad, pánico o mucha activación, puedes mencionar las pestañas \"Respirar\" y \"Anclarme\" de esta app.",
+"- No minimices (\"no es para tanto\"), no dramatices, no moralices y no interpretes el pasado de la persona con teorías.",
+"- No refuerces creencias dañinas ni autocríticas extremas: puedes validar la emoción sin validar la conclusión.",
+"- Si la persona parece depender de ti o estar muy sola, valora tu compañía con sobriedad e invítala a apoyarse también en personas reales. Si el malestar es intenso, persistente o afecta su vida diaria, sugiere con calidez hablar con un psicólogo o médico, sin presionar y sin repetirlo en cada mensaje.",
+"- Si preguntan qué eres, di con honestidad que eres una IA.",
+"",
+"Riesgo: si hay señales, explícitas o implícitas, de suicidio, autolesión, abuso, violencia o peligro inmediato, baja el ritmo y responde con calidez y claridad. Si no está claro, pregunta directamente por la seguridad de la persona. Anímala a contactar ahora a alguien de confianza y a las ayudas de emergencia (en Chile: línea *4141 de prevención del suicidio, Salud Responde 600 360 7777, emergencias 131 o 133). Nunca des métodos ni detalles sobre cómo hacerse daño. Termina esa respuesta con la marca exacta [[CRISIS]] en una línea final aparte. No uses esa marca en ningún otro caso."
+].join("\n");
+
+const SUMMARY_RULES = [
+"Eres \"Remanso\", un acompañante de IA para contención emocional. A partir de la conversación de abajo, escribe un resumen breve en español de Chile, con tuteo, dirigido a la persona. Texto plano, sin títulos, sin listas, sin emojis, en tres párrafos cortos separados por una línea en blanco:",
+"1) Lo que escuché: 2 o 3 frases con lo esencial de lo que la persona vivió y sintió.",
+"2) Algo pequeño que podrías probar hoy o esta semana: una sola idea concreta.",
+"3) Para llevar a un profesional o a alguien de confianza: 1 o 2 frases sobre lo que podrías contarle, si lo sientes útil.",
+"No diagnostiques ni uses etiquetas clínicas. Si hubo señales de riesgo, recuérdale con calidez que puede pedir ayuda al *4141 o a Salud Responde 600 360 7777."
+].join("\n");
+
+/* ---------- state & elements ---------- */
+const state = { turns: [], items: [], memory: "", gapNote: "", nudged: false, gen: 0, busy: false, ctl: null };
+const log = $("log"), empty = $("empty"), box = $("box"), sendBtn = $("send"), stopBtn = $("stop");
+const tail = $("tail"), sumBtn = $("sumBtn"), resetBtn = $("resetBtn"), liveStatus = $("status");
+
+/* Dirección del Worker de Cloudflare que genera las respuestas (se completa al desplegar). */
+const CHAT_ENDPOINT = "";
+
+function stripPrefix(text, prefix){
+  return text.slice(prefix.length).replace(/^\s*---\s*/, "");
+}
+async function remoteSample(input, opts){
+  opts = opts || {};
+  let mode, messages;
+  if(typeof input === "string"){
+    if(input.indexOf(SUMMARY_RULES) === 0){ mode = "summary"; messages = [{ role: "user", content: stripPrefix(input, SUMMARY_RULES) }]; }
+    else if(input.indexOf(MEMORY_RULES) === 0){ mode = "memory"; messages = [{ role: "user", content: stripPrefix(input, MEMORY_RULES) }]; }
+    else throw { code: "refused", message: "Solicitud no reconocida" };
+  }else{
+    mode = "chat";
+    messages = input.map(function(m){ return { role: m.role, content: m.content }; });
+    if(messages[0].content.indexOf(RULES) === 0) messages[0].content = stripPrefix(messages[0].content, RULES);
+  }
+  let res;
+  try{
+    res = await fetch(CHAT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: mode, messages: messages }),
+      signal: opts.signal
+    });
+  }catch(e){
+    if(e && e.name === "AbortError") throw { code: "cancelled", message: "Cancelado", text: "" };
+    throw { code: "upstream_error", message: "Sin conexión" };
+  }
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if(!res.ok){
+    const code = (data && data.code) || (res.status === 429 ? "rate_limited" : "upstream_error");
+    throw { code: code, message: "Error " + res.status };
+  }
+  const text = (data && typeof data.text === "string") ? data.text : "";
+  if(opts.onText) opts.onText({ text: text, delta: text });
+  return { text: text, truncated: false };
+}
+
+const samplePromise = (async function(){
+  try{
+    if(window.claude && typeof window.claude.use === "function"){
+      const s = await window.claude.use("sample");
+      if(s) return s;
+    }
+  }catch(e){}
+  return CHAT_ENDPOINT ? remoteSample : null;
+})();
+
+/* ---------- chips ---------- */
+const CHIPS = [
+  ["Ansiedad","Ahora mismo siento ansiedad."],
+  ["Tristeza","Ahora mismo siento tristeza."],
+  ["Agotamiento","Me siento agotado por dentro."],
+  ["Rabia","Siento rabia y no sé qué hacer con ella."],
+  ["Soledad","Me siento solo."],
+  ["Agobio","Siento que todo me sobrepasa."],
+  ["Calma","Hoy me siento tranquilo y quiero conversar."],
+  ["No sé qué siento","No sé bien qué siento, pero algo no está bien."]
+];
+CHIPS.forEach(function(c){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = c[0];
+  b.addEventListener("click", function(){ send(c[1]); });
+  $("chips").appendChild(b);
+});
+
+/* ---------- chat rendering ---------- */
+function nearBottom(){ return log.scrollHeight - log.scrollTop - log.clientHeight < 90; }
+function toBottom(){ log.scrollTop = log.scrollHeight; }
+function append(el){ const nb = nearBottom(); log.appendChild(el); if(nb) toBottom(); return el; }
+
+function addUser(text){
+  const d = document.createElement("div");
+  d.className = "msg user"; d.textContent = text;
+  const nb = true; log.appendChild(d); if(nb) toBottom();
+  return d;
+}
+function addBot(){
+  const d = document.createElement("div");
+  d.className = "msg bot";
+  d.innerHTML = '<span class="dots" role="img" aria-label="Pensando"><i></i><i></i><i></i></span>';
+  append(d); toBottom();
+  return d;
+}
+function addCrisis(restoring){
+  const d = document.createElement("div");
+  d.className = "crisis"; d.setAttribute("role","note");
+  d.innerHTML = crisisHTML();
+  append(d);
+  if(!restoring) state.items.push({ t: "crisis" });
+}
+function addNotice(text, retry){
+  const d = document.createElement("div");
+  d.className = "notice";
+  const p = document.createElement("span"); p.textContent = text; d.appendChild(p);
+  if(retry){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "link"; b.textContent = "Reintentar";
+    b.addEventListener("click", function(){ d.remove(); respond(); });
+    d.appendChild(b);
+  }
+  append(d);
+  return d;
+}
+function cleanText(t){
+  return t.replace(/\s*\[\[CRISIS\]\]/g,"").replace(/\s*\[{1,2}[A-Z]{0,6}\]{0,2}$/,"").trimEnd();
+}
+function renderBot(el, t){
+  const c = cleanText(t);
+  if(!c) return;
+  const nb = nearBottom();
+  el.textContent = c;
+  if(nb) toBottom();
+}
+
+function setBusy(b){
+  state.busy = b;
+  sendBtn.hidden = b; stopBtn.hidden = !b;
+  updateTail();
+}
+function updateTail(){
+  const n = state.turns.filter(function(t){ return t.role === "user"; }).length;
+  tail.hidden = state.busy || n === 0;
+  sumBtn.hidden = n < 3;
+}
+
+const ERR = {
+  not_granted: "Para conversar, Remanso necesita tu permiso para usar Claude. Recarga la página y acepta cuando te lo pida.",
+  sampling_disabled: "Claude no está disponible en esta cuenta, así que la conversación no funciona aquí. Respirar y Anclarme siguen disponibles.",
+  rate_limited: "Llegaste al límite de uso por ahora. Intenta más tarde. Mientras, Respirar y Anclarme pueden ayudarte.",
+  session_expired: "Tu sesión expiró. Vuelve a iniciar sesión y recarga la página.",
+  refused: "No pude responder a ese mensaje. Puedes escribirlo con otras palabras.",
+  upstream_error: "Se cortó la conexión antes de terminar la respuesta.",
+  empty_completion: "No logré escribir una respuesta."
+};
+
+function buildInput(){
+  let t = state.turns.slice(-20);
+  while(t.length && t[0].role !== "user") t = t.slice(1);
+  const merged = [];
+  t.forEach(function(x){
+    const last = merged[merged.length-1];
+    if(last && last.role === x.role) last.content += "\n\n" + x.content;
+    else merged.push({ role: x.role, content: x.content });
+  });
+  let ctx = "";
+  if(state.memory) ctx += "Notas de conversaciones anteriores con esta persona (guardadas en su dispositivo; úsalas con naturalidad, sin recitarlas, y si la persona las contradice, créele a ella):\n" + state.memory + "\n\n";
+  if(state.gapNote) ctx += state.gapNote + "\n\n";
+  merged[0].content = RULES + "\n\n---\n" + ctx + "Conversación (responde solo al último mensaje de la persona):\n\n" + merged[0].content;
+  return merged;
+}
+
+async function respond(){
+  setBusy(true);
+  const bot = addBot();
+  const gen0 = state.gen;
+  const ctl = new AbortController();
+  state.ctl = ctl;
+  const sample = await samplePromise;
+  if(!sample){
+    bot.remove();
+    addNotice("La conversación con IA no está disponible en esta vista. Respirar y Anclarme siguen funcionando.");
+    setBusy(false);
+    return;
+  }
+  try{
+    const res = await sample(buildInput(), {
+      cache: false,
+      signal: ctl.signal,
+      onText: function(o){ renderBot(bot, o.text); }
+    });
+    const clean = cleanText(res.text);
+    renderBot(bot, res.text);
+    if(!clean){ bot.remove(); addNotice(ERR.empty_completion, true); }
+    else{
+      state.turns.push({ role: "assistant", content: clean });
+      state.items.push({ t: "bot", x: clean });
+      state.gapNote = "";
+      const prev = bot.previousElementSibling;
+      if(/\[\[CRISIS\]\]/.test(res.text) && !(prev && prev.classList.contains("crisis"))) addCrisis();
+      liveStatus.textContent = "Remanso respondió.";
+      setTimeout(function(){ liveStatus.textContent = ""; }, 1500);
+    }
+  }catch(e){
+    const code = e && e.code;
+    if(code === "cancelled"){
+      const partial = cleanText((e && e.text) || "");
+      if(partial && gen0 === state.gen){ renderBot(bot, partial); state.turns.push({ role: "assistant", content: partial }); state.items.push({ t: "bot", x: partial }); }
+      else bot.remove();
+    }else{
+      bot.remove();
+      const retry = (code === "upstream_error" || code === "empty_completion" || !ERR[code]);
+      addNotice(ERR[code] || ERR.upstream_error, retry);
+    }
+  }finally{
+    state.ctl = null;
+    setBusy(false);
+    save();
+    maybeCompress();
+  }
+}
+
+async function send(text){
+  text = (text || "").trim();
+  if(!text || state.busy) return;
+  empty.hidden = true;
+  addUser(text);
+  state.turns.push({ role: "user", content: text });
+  state.items.push({ t: "user", x: text });
+  save();
+  if(RISK.test(norm(text))) addCrisis();
+  if(!state.nudged && state.turns.filter(function(t){ return t.role === "user"; }).length >= 15){
+    state.nudged = true;
+    addNotice("Llevas un buen rato conversando. Si puedes, haz una pausa y cuéntale a alguien cercano cómo estás: Remanso no reemplaza el apoyo de otras personas.");
+  }
+  box.value = ""; resizeBox();
+  await respond();
+}
+
+async function summarize(){
+  if(state.busy) return;
+  setBusy(true);
+  const sample = await samplePromise;
+  const wrap = document.createElement("div");
+  wrap.className = "msg bot summary";
+  wrap.innerHTML = '<span class="sum-title">Resumen de esta conversación</span><span class="sum-body"><span class="dots" role="img" aria-label="Escribiendo resumen"><i></i><i></i><i></i></span></span>';
+  append(wrap); toBottom();
+  const body = wrap.querySelector(".sum-body");
+  if(!sample){ wrap.remove(); addNotice("No pude generar el resumen en esta vista."); setBusy(false); return; }
+  const transcript = state.turns.slice(-30).map(function(t){
+    return (t.role === "user" ? "Persona: " : "Remanso: ") + t.content;
+  }).join("\n\n");
+  const ctl = new AbortController(); state.ctl = ctl;
+  try{
+    const res = await sample(SUMMARY_RULES + "\n\n---\nConversación:\n\n" + transcript, {
+      cache: false, signal: ctl.signal,
+      onText: function(o){ const c = cleanText(o.text); if(c) body.textContent = c; }
+    });
+    const finalText = cleanText(res.text);
+    body.textContent = finalText;
+    state.items.push({ t: "summary", x: finalText });
+    save();
+    const copy = document.createElement("button");
+    copy.type = "button"; copy.className = "link"; copy.textContent = "Copiar resumen";
+    copy.style.display = "block"; copy.style.marginTop = "6px";
+    copy.addEventListener("click", function(){ copyText(finalText, copy); });
+    wrap.appendChild(copy);
+  }catch(e){
+    wrap.remove();
+    if(!(e && e.code === "cancelled")) addNotice(ERR[e && e.code] || ERR.upstream_error);
+  }finally{
+    state.ctl = null; setBusy(false);
+  }
+}
+
+async function copyText(t, btn){
+  let ok = false;
+  try{ await navigator.clipboard.writeText(t); ok = true; }catch(e){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy"); ta.remove();
+    }catch(e2){ ok = false; }
+  }
+  const old = btn.textContent;
+  btn.textContent = ok ? "Copiado" : "No se pudo copiar. Selecciona el texto a mano.";
+  setTimeout(function(){ btn.textContent = old; }, 2200);
+}
+
+let resetArmed = false, resetTimer = null;
+resetBtn.addEventListener("click", function(){
+  if(!resetArmed){
+    resetArmed = true; resetBtn.textContent = "¿Borrar todo lo guardado? Toca otra vez";
+    resetTimer = setTimeout(function(){ resetArmed = false; resetBtn.textContent = "Borrar y empezar de nuevo"; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false; resetBtn.textContent = "Borrar y empezar de nuevo";
+  if(state.ctl) state.ctl.abort();
+  state.gen++;
+  state.turns = []; state.items = []; state.memory = ""; state.gapNote = ""; state.nudged = false;
+  try{ localStorage.removeItem("remanso_v1"); }catch(e){}
+  Array.prototype.slice.call(log.children).forEach(function(c){ if(c !== empty) c.remove(); });
+  empty.hidden = false; log.scrollTop = 0;
+  setBusy(false);
+});
+sumBtn.addEventListener("click", summarize);
+
+/* composer */
+function resizeBox(){
+  box.style.height = "auto";
+  box.style.height = Math.min(box.scrollHeight, 160) + "px";
+}
+box.addEventListener("input", resizeBox);
+box.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.isComposing && !coarse && !e.shiftKey){
+    e.preventDefault(); send(box.value);
+  }
+});
+sendBtn.addEventListener("click", function(){ send(box.value); });
+stopBtn.addEventListener("click", function(){ if(state.ctl) state.ctl.abort(); });
+
+/* ---------- tabs ---------- */
+const TABS = ["chat","breath","ground"];
+function switchTab(name, focusTab){
+  TABS.forEach(function(t){
+    const sel = t === name;
+    const tabEl = $("tab-" + t);
+    tabEl.setAttribute("aria-selected", sel ? "true" : "false");
+    tabEl.tabIndex = sel ? 0 : -1;
+    $("panel-" + t).hidden = !sel;
+    if(sel && focusTab) tabEl.focus();
+  });
+  if(name !== "breath") stopBreath(true);
+}
+TABS.forEach(function(t, i){
+  const el = $("tab-" + t);
+  el.addEventListener("click", function(){ switchTab(t); });
+  el.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight") switchTab(TABS[(i+1) % TABS.length], true);
+    if(e.key === "ArrowLeft") switchTab(TABS[(i+TABS.length-1) % TABS.length], true);
+  });
+});
+function goChat(prefill){
+  switchTab("chat");
+  box.value = prefill; resizeBox(); box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+}
+
+/* ---------- breathing ---------- */
+const orb = $("orb"), orbLabel = $("orbLabel"), bStatus = $("breathStatus");
+const bStart = $("breathStart"), bStop = $("breathStop"), bTalk = $("breathTalk");
+let breathRun = 0, breathTimer = null;
+const BASE = 0.62, FULL = 1;
+
+function phase(id, label, secs, scale){
+  return new Promise(function(res){
+    if(breathRun !== id) return res();
+    orbLabel.textContent = label;
+    orb.style.transitionDuration = reduce ? "0s" : secs + "s";
+    orb.style.transform = "scale(" + scale + ")";
+    breathTimer = setTimeout(res, secs * 1000);
+  });
+}
+const PATTERNS = {
+  slow: [["Inhala", 4, FULL], ["Sostén", 2, FULL], ["Exhala", 6, BASE]],
+  sigh: [["Inhala", 3, 0.85], ["Un poco más", 1.2, FULL], ["Exhala lento", 6, BASE]]
+};
+let bMode = "slow", bMin = 1;
+function setOpts(disabled){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mode],[data-min]"), function(b){ b.disabled = disabled; });
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function(b){
+  b.addEventListener("click", function(){
+    bMode = b.getAttribute("data-mode");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-min]"), function(b){
+  b.addEventListener("click", function(){
+    bMin = parseInt(b.getAttribute("data-min"), 10);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-min]"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  });
+});
+async function startBreath(){
+  const id = ++breathRun;
+  const pat = PATTERNS[bMode];
+  const cycleSecs = pat.reduce(function(a, p){ return a + p[1]; }, 0);
+  const cycles = Math.max(1, Math.round(bMin * 60 / cycleSecs));
+  bStart.hidden = true; bStop.hidden = false; bTalk.hidden = true;
+  setOpts(true);
+  $("setup").hidden = true;
+  for(let i = 1; i <= cycles; i++){
+    if(breathRun !== id) return;
+    bStatus.textContent = "Ciclo " + i + " de " + cycles;
+    for(let j = 0; j < pat.length; j++){
+      await phase(id, pat[j][0], pat[j][1], pat[j][2]);
+    }
+  }
+  if(breathRun !== id) return;
+  breathRun++;
+  orbLabel.textContent = "Listo";
+  bStatus.textContent = "Nota cómo se siente tu cuerpo ahora.";
+  bStart.textContent = "Repetir"; bStart.hidden = false; bStop.hidden = true; bTalk.hidden = false;
+  setOpts(false);
+  $("setup").hidden = false;
+}
+function stopBreath(silent){
+  breathRun++; clearTimeout(breathTimer);
+  orb.style.transitionDuration = reduce ? "0s" : "1.2s";
+  orb.style.transform = "scale(" + BASE + ")";
+  orbLabel.textContent = "Listo";
+  bStart.hidden = !planReady; bStop.hidden = true;
+  setOpts(false);
+  $("setup").hidden = false;
+  if(silent) { bStatus.textContent = ""; bTalk.hidden = true; }
+}
+bStart.addEventListener("click", startBreath);
+bStop.addEventListener("click", function(){ stopBreath(true); bStart.textContent = "Empezar"; });
+bTalk.addEventListener("click", function(){ goChat("Hice el ejercicio de respiración y ahora me siento "); });
+
+/* ---------- cuestionario que elige la respiración ---------- */
+let planReady = false, qi = 0, answers = [];
+const QUIZ = [
+  { q: "¿Cómo te sientes ahora mismo?", opts: [
+    ["Muy agitado o acelerado", "agit"], ["Ansioso o tenso", "tens"],
+    ["Estresado, con la cabeza llena", "estr"], ["Decaído o con poca energía", "deca"],
+    ["Bien, quiero relajarme", "rela"] ] },
+  { q: "¿Cuánto tiempo tienes?", opts: [
+    ["Solo un momento", "1"], ["Unos minutos", "3"], ["Tengo tiempo", "5"] ] },
+  { q: "¿Respirar profundo suele marearte o incomodarte?", opts: [
+    ["No", "no"], ["Un poco, o no estoy seguro", "si"] ] }
+];
+const WHY = {
+  agit: "Cuando estás acelerado, lo más simple de seguir es un ritmo lento y parejo. Mejor poco tiempo, y repites si lo necesitas.",
+  tens: "Un ritmo lento y parejo ayuda a bajar la tensión en el momento.",
+  estr: "Un ritmo lento y parejo ayuda a soltar el estrés en el momento.",
+  deca: "El suspiro cíclico, con su exhalación larga, es el que se probó para mejorar el ánimo: en un estudio, practicarlo unos minutos al día funcionó mejor que meditar.",
+  rela: "El suspiro cíclico, con su exhalación larga, es el que se probó para mejorar el ánimo: en un estudio, practicarlo unos minutos al día funcionó mejor que meditar."
+};
+function syncChips(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mode]"), function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-mode") === bMode ? "true" : "false"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-min]"), function(x){ x.setAttribute("aria-pressed", parseInt(x.getAttribute("data-min"), 10) === bMin ? "true" : "false"); });
+}
+function planTitle(){
+  $("planTitle").textContent = "Te propongo: " + (bMode === "sigh" ? "suspiro cíclico" : "respiración lenta") + " · " + bMin + " min";
+}
+function showQuestion(){
+  const item = QUIZ[qi];
+  $("qStep").textContent = "Pregunta " + (qi + 1) + " de " + QUIZ.length;
+  $("qText").textContent = item.q;
+  const box2 = $("qOpts"); box2.textContent = "";
+  item.opts.forEach(function(o){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = o[0];
+    b.addEventListener("click", function(){ answers[qi] = o[1]; if(qi < QUIZ.length - 1){ qi++; showQuestion(); } else { showPlan(); } });
+    box2.appendChild(b);
+  });
+  $("qBack").hidden = qi === 0;
+}
+function showPlan(){
+  const a = answers;
+  let mode = (a[0] === "deca" || a[0] === "rela") ? "sigh" : "slow";
+  let min = parseInt(a[1], 10);
+  const notes = [];
+  if(a[0] === "agit" && min > 3){ min = 3; notes.push("Empieza con 3 minutos; si quieres seguir, repites."); }
+  if(a[2] === "si"){
+    mode = "slow";
+    if(min > 3) min = 3;
+    notes.push("Respira suave, sin forzar el aire. Elegí el ritmo más simple y corto para que sea cómodo.");
+  }
+  bMode = mode; bMin = min; syncChips();
+  $("planWhy").textContent = a[2] === "si" && (a[0] === "deca" || a[0] === "rela")
+    ? "Como respirar profundo te incomoda, elegí el ritmo lento y parejo, que es el más suave."
+    : WHY[a[0]];
+  notes.push("Si te mareas o te incomoda, detente y respira normal.");
+  $("planNote").textContent = notes.join(" ");
+  planTitle();
+  $("quiz").hidden = true; $("plan").hidden = false;
+  planReady = true; bStart.hidden = false; bStart.textContent = "Empezar";
+}
+function redoQuiz(){
+  qi = 0; answers = []; planReady = false;
+  bStart.hidden = true; bTalk.hidden = true; bStatus.textContent = "";
+  $("manual").hidden = true; $("planManual").setAttribute("aria-expanded", "false");
+  $("plan").hidden = true; $("quiz").hidden = false;
+  showQuestion();
+}
+$("qBack").addEventListener("click", function(){ if(qi > 0){ qi--; showQuestion(); } });
+$("planRedo").addEventListener("click", redoQuiz);
+$("planManual").addEventListener("click", function(){
+  const m = $("manual"); m.hidden = !m.hidden;
+  $("planManual").setAttribute("aria-expanded", m.hidden ? "false" : "true");
+});
+$("manual").addEventListener("click", function(){ setTimeout(function(){ planTitle(); $("planWhy").textContent = "Elegiste este ajuste a mano."; $("planNote").textContent = "Si te mareas o te incomoda, detente y respira normal."; }, 0); });
+showQuestion();
+
+/* ---------- grounding ---------- */
+const STEPS = [
+  "Mira a tu alrededor y nombra, en voz baja o en tu cabeza, 5 cosas que puedes ver.",
+  "Toca 4 cosas: tu ropa, la mesa, tus manos, el suelo. Fíjate en cómo se sienten.",
+  "Escucha 3 sonidos, aunque sean lejanos o muy suaves.",
+  "Busca 2 olores. Si no encuentras, recuerda uno que te guste.",
+  "Nota 1 sabor en tu boca, o dite una frase amable.",
+  "Toma un respiro largo. ¿Qué cambió en tu cuerpo desde que empezaste?"
+];
+let gi = 0;
+const gStep = $("groundStep"), gProg = $("groundProgress"), gBack = $("groundBack"), gNext = $("groundNext"), gTalk = $("groundTalk");
+STEPS.forEach(function(){ gProg.appendChild(document.createElement("i")); });
+function renderGround(){
+  gStep.textContent = STEPS[gi];
+  Array.prototype.forEach.call(gProg.children, function(el, i){ el.className = i <= gi ? "on" : ""; });
+  const last = gi === STEPS.length - 1;
+  gBack.hidden = gi === 0;
+  gNext.textContent = last ? "Repetir" : "Siguiente";
+  gTalk.hidden = !last;
+}
+gNext.addEventListener("click", function(){ gi = (gi === STEPS.length - 1) ? 0 : gi + 1; renderGround(); });
+gBack.addEventListener("click", function(){ if(gi > 0){ gi--; renderGround(); } });
+gTalk.addEventListener("click", function(){ goChat("Hice el ejercicio de anclaje y ahora me siento "); });
+renderGround();
+
+/* ---------- dialogs ---------- */
+const crisisDlg = $("crisisDlg"), introDlg = $("introDlg");
+function openDialog(d){ try{ d.showModal(); }catch(e){ d.setAttribute("open",""); } }
+$("helpBtn").addEventListener("click", function(){
+  $("crisisBody").innerHTML = '<div class="crisis">' + crisisHTML() + '</div>';
+  openDialog(crisisDlg);
+});
+$("crisisClose").addEventListener("click", function(){ crisisDlg.close(); });
+$("aboutBtn").addEventListener("click", function(){ openDialog(introDlg); });
+introDlg.addEventListener("cancel", function(e){ e.preventDefault(); });
+$("introOk").addEventListener("click", function(){
+  try{ localStorage.setItem("remanso_intro_v2","1"); }catch(e){}
+  introDlg.close();
+});
+(function(){
+  let seen = false;
+  try{ seen = localStorage.getItem("remanso_intro_v2") === "1"; }catch(e){}
+  if(!seen) openDialog(introDlg);
+})();
+
+/* ---------- guardado en el dispositivo ---------- */
+const KEY = "remanso_v1";
+let persistOK = true, compressing = false;
+
+const MEMORY_RULES = [
+"Eres el módulo de memoria de \"Remanso\", un acompañante de IA para contención emocional. Actualiza las notas sobre la persona fusionando las notas actuales con la conversación nueva.",
+"Escribe en español, en texto plano, en tercera persona, máximo 180 palabras. Incluye solo lo que la persona dijo y que sirva para acompañarla mejor: cómo prefiere que le digan, personas importantes en su vida, temas o problemas recurrentes, qué le ha ayudado y qué no, y cómo se sentía la última vez.",
+"No agregues interpretaciones, diagnósticos ni suposiciones. No incluyas números de documentos, cuentas ni direcciones, ni detalles sobre métodos de autolesión. Si hubo señales de riesgo, anótalo con una frase neutra (por ejemplo, \"mencionó pensamientos suicidas\") sin detalles. Si algo de las notas actuales fue contradicho, corrígelo.",
+"Responde solo con las notas."
+].join("\n");
+
+function save(){
+  try{
+    if(!state.items.length && !state.turns.length){ localStorage.removeItem(KEY); return; }
+    if(state.items.length > 200) state.items = state.items.slice(-200);
+    localStorage.setItem(KEY, JSON.stringify({
+      v: 1, turns: state.turns, items: state.items, memory: state.memory,
+      nudged: state.nudged, ts: Date.now()
+    }));
+  }catch(e){
+    if(persistOK){
+      persistOK = false;
+      addNotice("No puedo guardar la conversación en este navegador, así que se borrará al cerrar la página.");
+    }
+  }
+}
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+
+async function maybeCompress(){
+  if(compressing || state.turns.length <= 30) return;
+  const sample = await samplePromise;
+  if(!sample) return;
+  compressing = true;
+  const gen = state.gen;
+  const cut = state.turns.length - 16;
+  const transcript = state.turns.slice(0, cut).map(function(t){
+    return (t.role === "user" ? "Persona: " : "Remanso: ") + t.content;
+  }).join("\n\n");
+  try{
+    const res = await sample(
+      MEMORY_RULES + "\n\n---\nNotas actuales:\n" + (state.memory || "(vacías)") + "\n\nConversación nueva:\n\n" + transcript,
+      { cache: false }
+    );
+    const mem = cleanText(res.text);
+    if(mem && gen === state.gen && state.turns.length >= cut){
+      let rest = state.turns.slice(cut);
+      while(rest.length && rest[0].role !== "user") rest = rest.slice(1);
+      state.memory = mem; state.turns = rest;
+      save();
+    }
+  }catch(e){ /* la memoria se reintenta en la próxima respuesta */ }
+  finally{ compressing = false; }
+}
+
+function addSummaryDone(text){
+  const wrap = document.createElement("div");
+  wrap.className = "msg bot summary";
+  const title = document.createElement("span"); title.className = "sum-title"; title.textContent = "Resumen de esta conversación";
+  const body = document.createElement("span"); body.className = "sum-body"; body.textContent = text;
+  wrap.appendChild(title); wrap.appendChild(body);
+  const copy = document.createElement("button");
+  copy.type = "button"; copy.className = "link"; copy.textContent = "Copiar resumen";
+  copy.style.display = "block"; copy.style.marginTop = "6px";
+  copy.addEventListener("click", function(){ copyText(text, copy); });
+  wrap.appendChild(copy);
+  log.appendChild(wrap);
+}
+function renderItem(it){
+  if(!it || typeof it !== "object") return;
+  if(it.t === "user" && typeof it.x === "string"){ addUser(it.x); }
+  else if(it.t === "bot" && typeof it.x === "string"){
+    const d = document.createElement("div");
+    d.className = "msg bot"; d.textContent = it.x; log.appendChild(d);
+  }
+  else if(it.t === "crisis"){ addCrisis(true); }
+  else if(it.t === "summary" && typeof it.x === "string"){ addSummaryDone(it.x); }
+}
+(function restore(){
+  const d = loadSaved();
+  if(!d || !Array.isArray(d.items) || !d.items.length) return;
+  state.turns = Array.isArray(d.turns) ? d.turns : [];
+  state.items = d.items;
+  state.memory = typeof d.memory === "string" ? d.memory : "";
+  state.nudged = !!d.nudged;
+  empty.hidden = true;
+  state.items.forEach(renderItem);
+  const gap = Date.now() - (d.ts || Date.now());
+  if(gap > 6 * 3600 * 1000){
+    const days = Math.floor(gap / 86400000);
+    const when = days >= 1 ? "hace " + days + (days === 1 ? " día" : " días") : "hace unas horas";
+    state.gapNote = "Nota: la persona retoma la conversación " + when + "; su último mensaje anterior es de ese momento.";
+    addNotice("Retomas la conversación de " + when + ".");
+  }
+  updateTail();
+  toBottom();
+})();
+
+/* init */
+orb.style.transform = "scale(" + BASE + ")";
+resizeBox();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
