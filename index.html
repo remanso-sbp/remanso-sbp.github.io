@@ -368,8 +368,8 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     </button>
   <label class="fld" for="nameIn">Tu nombre</label>
   <input type="text" id="nameIn" maxlength="30" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="¿Cómo te llamas?">
-  <p class="small">Remanso lo usará para hablarte. Se guarda solo en este dispositivo.</p>
-  <div class="actions"><button class="btn" id="nameSave" type="button">Guardar</button><button class="link" id="nameClear" type="button" hidden>Quitar mi nombre</button></div>
+  <p class="small">Remanso lo usará para hablarte. Se guarda solo en este dispositivo, de forma automática.</p>
+  <div class="actions"><button class="link" id="nameClear" type="button" hidden>Quitar mi nombre</button></div>
   <hr class="sep">
   <button class="menu-item" id="termsBtn" type="button">Términos y condiciones</button>
 </dialog>
@@ -1098,6 +1098,13 @@ function aplicarNombre(){
   const h1 = document.querySelector("#empty h1");
   if(h1) h1.textContent = userName ? "¿Cómo llegas hoy, " + userName + "?" : "¿Cómo llegas hoy?";
   nameClear.hidden = !userName;
+  box.placeholder = userName ? "Escribe lo que necesites decir, " + userName : "Escribe lo que necesites decir";
+  ["panel-breath","panel-ground"].forEach(function(id){
+    const p = $(id).querySelector(".lead"); if(!p) return;
+    if(!p.hasAttribute("data-o")) p.setAttribute("data-o", p.textContent);
+    const o = p.getAttribute("data-o");
+    p.textContent = userName ? userName + ", " + o.charAt(0).toLowerCase() + o.slice(1) : o;
+  });
 }
 function guardarNombre(v){
   userName = limpiarNombre(v);
@@ -1105,7 +1112,7 @@ function guardarNombre(v){
   aplicarNombre();
 }
 $("menuBtn").addEventListener("click", function(){ nameIn.value = userName; aplicarNombre(); openDialog(menuDlg); });
-$("nameSave").addEventListener("click", function(){ guardarNombre(nameIn.value); menuDlg.close(); });
+nameIn.addEventListener("input", function(){ guardarNombre(nameIn.value); });
 nameIn.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); guardarNombre(nameIn.value); menuDlg.close(); } });
 nameClear.addEventListener("click", function(){ nameIn.value = ""; guardarNombre(""); menuDlg.close(); });
 menuDlg.addEventListener("click", function(e){ if(e.target === menuDlg) menuDlg.close(); });
