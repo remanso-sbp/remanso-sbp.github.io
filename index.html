@@ -127,7 +127,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .brand{min-width:0}
 .brand .tagline{font-family:Figtree,system-ui,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:0;line-height:1.2;max-width:5.6rem;opacity:.72}
 @media (max-width:420px){.brand{display:grid;grid-template-columns:auto auto;column-gap:8px;row-gap:0;align-items:center;justify-items:start;font-size:1.4rem;line-height:1.15}.brand .mark{grid-row:1/3}.brand .tagline{grid-column:2;max-width:none;white-space:nowrap;font-size:.68rem}}
-@media (max-width:380px){.brand{font-size:1.3rem}.brand .tagline{font-size:.64rem}.menu-btn{width:40px;margin-left:-8px}}
+@media (max-width:380px){.brand{font-size:1.3rem}.brand .tagline{font-size:.64rem}.menu-btn{width:40px;margin-right:-8px}}
 .chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500}
 .chip:hover{border-color:var(--glow-b)}
 .msg{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -221,19 +221,21 @@ body:has(#splash) dialog{visibility:hidden}
 @keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){#splash .sp-orb{animation:none}#splash{transition:none}}
 .hl{display:flex;align-items:center;gap:6px;min-width:0}
-.menu-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:50%;border:none;background:none;color:var(--ink)}
+.menu-btn{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border-radius:50%;border:none;background:none;color:var(--ink)}
 .menu-btn svg{width:24px;height:24px}
 #menuDlg .help-btn{width:100%;justify-content:flex-start;padding:0 16px;margin:0 0 18px;font-size:.9375rem}
 .sep{border:0;border-top:1px solid var(--line);margin:18px 0 6px}
 .menu-item{display:block;width:100%;min-height:48px;padding:0 4px;background:none;border:none;color:var(--ink);font-weight:500;text-align:left}
 .terms p{font-size:.95rem;line-height:1.5}
-#menuDlg{margin:0 auto 0 0;height:100%;max-height:100%;width:min(86vw,340px);border-radius:0 22px 22px 0;animation:sheetIn .26s ease both}
-@keyframes sheetIn{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+#menuDlg{margin:0 0 0 auto;height:100%;max-height:100%;width:min(86vw,340px);border-radius:22px 0 0 22px;animation:sheetIn .26s ease both}
+@keyframes sheetIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#menuDlg{animation:none}}
 .fld{display:block;margin:6px 0 6px;font-weight:600;font-size:.95rem}
 #nameIn{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px;margin-bottom:10px}
 #nameIn:focus{outline:none;border-color:var(--glow-b,#E9A84E)}
 #menuDlg .actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.credit{flex:none;text-align:center;padding:4px 18px calc(8px + env(safe-area-inset-bottom,0px));font-size:.75rem;color:var(--muted)}
+.credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -255,8 +257,8 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 <script>(function(){var s=document.getElementById("splash");var standalone=false;try{standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;}catch(e){}var seen=false;try{seen=sessionStorage.getItem("remanso_splash")==="1";}catch(e){}if(!standalone||seen){s.parentNode.removeChild(s);return;}try{sessionStorage.setItem("remanso_splash","1");}catch(e){}var t0=Date.now();function hide(){var w=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){s.className="out";setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},700);},w);}if(document.readyState==="complete")hide();else window.addEventListener("load",hide);setTimeout(hide,4000);})();</script>
 <div id="app">
   <header>
-    <div class="hl"><button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso<span class="tagline">Tu acompañante emocional</span></div></div>
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso<span class="tagline">Tu acompañante emocional</span></div>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Secciones">
@@ -353,6 +355,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
       <button class="btn ghost" id="groundTalk" type="button" hidden>Contarlo en la conversación</button>
     </div>
   </section>
+  <footer class="credit">Creado por <a href="https://smartbusinessperformance.github.io/" target="_blank" rel="noopener">Smart Business Performance</a></footer>
 </div>
 
 <div class="sr" id="status" aria-live="polite"></div>
