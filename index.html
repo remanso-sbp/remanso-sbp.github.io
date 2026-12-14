@@ -262,6 +262,13 @@ body:has(#splash) dialog{visibility:hidden}
 .edit-cancel{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500;font-size:.9rem}
 .edit-save{min-height:36px;padding:0 16px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:.9rem}
 .stage[hidden]{display:none}
+.step-text{font-size:1.375rem}
+.g-inputs{display:grid;gap:10px;margin:16px 0 4px;max-width:28rem}
+.g-in{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.g-in:focus{outline:none;border-color:var(--glow-b,#E9A84E)}
+.g-hint{margin:2px 2px 0;font-size:.85rem;color:var(--muted);min-height:1.2em}
+.g-sum{margin:0;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:default}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -373,6 +380,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     <h2>Anclarme al presente</h2>
     <p class="lead">Cuando la cabeza va muy rápido, los sentidos te devuelven al aquí y ahora. Ve a tu ritmo.</p>
     <div id="groundStep" class="step-text" aria-live="polite"></div>
+    <div class="g-inputs" id="groundInputs"></div>
     <div class="progress" id="groundProgress" aria-hidden="true"></div>
     <div class="actions">
       <button class="btn ghost" id="groundBack" type="button">Atrás</button>
@@ -1180,26 +1188,67 @@ showQuestion();
 
 /* ---------- grounding ---------- */
 const STEPS = [
-  "Mira a tu alrededor y nombra, en voz baja o en tu cabeza, 5 cosas que puedes ver.",
-  "Toca 4 cosas: tu ropa, la mesa, tus manos, el suelo. Fíjate en cómo se sienten.",
-  "Escucha 3 sonidos, aunque sean lejanos o muy suaves.",
-  "Busca 2 olores. Si no encuentras, recuerda uno que te guste.",
-  "Nota 1 sabor en tu boca, o dite una frase amable.",
-  "Toma un respiro largo. ¿Qué cambió en tu cuerpo desde que empezaste?"
+  { n: 5, t: "Mira a tu alrededor. Nombra en voz baja 5 cosas que puedes ver y escríbelas aquí.", ph: "Algo que veo" },
+  { n: 4, t: "Toca 4 cosas, como tu ropa, la mesa, tus manos o el suelo. Escribe cómo se sienten.", ph: "Algo que toco" },
+  { n: 3, t: "Escucha 3 sonidos, aunque sean lejanos o muy suaves. Escríbelos.", ph: "Un sonido" },
+  { n: 2, t: "Busca 2 olores. Si no encuentras, recuerda uno que te guste. Escríbelos.", ph: "Un olor" },
+  { n: 1, t: "Nota 1 sabor en tu boca, o escríbete una frase amable.", ph: "Un sabor o una frase amable" },
+  { n: 0, t: "Toma un respiro largo. ¿Qué cambió en tu cuerpo desde que empezaste?" }
 ];
 let gi = 0;
-const gStep = $("groundStep"), gProg = $("groundProgress"), gBack = $("groundBack"), gNext = $("groundNext"), gTalk = $("groundTalk");
+const gAns = [];
+const gStep = $("groundStep"), gIn = $("groundInputs"), gProg = $("groundProgress"), gBack = $("groundBack"), gNext = $("groundNext"), gTalk = $("groundTalk");
 STEPS.forEach(function(){ gProg.appendChild(document.createElement("i")); });
-function renderGround(){
-  gStep.textContent = STEPS[gi];
+function gFaltan(){
+  const s = STEPS[gi]; if(!s.n) return 0;
+  const a = gAns[gi] || []; let f = 0;
+  for(let i = 0; i < s.n; i++){ if(!(a[i] || "").trim()) f++; }
+  return f;
+}
+function gEstado(){
+  const f = gFaltan(); gNext.disabled = f > 0;
+  const h = $("groundHint"); if(h) h.textContent = f > 0 ? (f === 1 ? "Te falta 1 por escribir para continuar." : "Te faltan " + f + " por escribir para continuar.") : "";
+}
+function renderGround(foco){
+  const s = STEPS[gi];
+  gStep.textContent = s.t;
+  gIn.textContent = "";
+  if(s.n){
+    const a = gAns[gi] = gAns[gi] || [];
+    for(let i = 0; i < s.n; i++){
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.className = "g-in"; inp.maxLength = 60; inp.autocomplete = "off";
+      inp.placeholder = (i + 1) + ". " + s.ph; inp.value = a[i] || ""; inp.setAttribute("aria-label", s.ph + " " + (i + 1));
+      inp.addEventListener("input", function(){ a[i] = inp.value; gEstado(); });
+      inp.addEventListener("keydown", function(e){
+        if(e.key !== "Enter") return;
+        e.preventDefault();
+        const nx = gIn.querySelectorAll(".g-in")[i + 1];
+        if(nx) nx.focus(); else if(gFaltan() === 0) gNext.click();
+      });
+      gIn.appendChild(inp);
+    }
+    const h = document.createElement("p"); h.className = "g-hint"; h.id = "groundHint"; h.setAttribute("aria-live", "polite"); gIn.appendChild(h);
+    if(foco){ const first = gIn.querySelector(".g-in"); if(first) first.focus({ preventScroll: true }); }
+  }else{
+    const todo = [];
+    gAns.forEach(function(a){ (a || []).forEach(function(v){ if(v && v.trim()) todo.push(v.trim()); }); });
+    if(todo.length){ const p = document.createElement("p"); p.className = "g-sum"; p.textContent = "Esto fue lo que notaste: " + todo.join(", ") + "."; gIn.appendChild(p); }
+  }
   Array.prototype.forEach.call(gProg.children, function(el, i){ el.className = i <= gi ? "on" : ""; });
   const last = gi === STEPS.length - 1;
   gBack.hidden = gi === 0;
   gNext.textContent = last ? "Repetir" : "Siguiente";
   gTalk.hidden = !last;
+  gEstado();
 }
-gNext.addEventListener("click", function(){ gi = (gi === STEPS.length - 1) ? 0 : gi + 1; renderGround(); });
-gBack.addEventListener("click", function(){ if(gi > 0){ gi--; renderGround(); } });
+gNext.addEventListener("click", function(){
+  if(gi === STEPS.length - 1){ gi = 0; gAns.length = 0; }
+  else if(gFaltan() === 0){ gi++; }
+  else return;
+  renderGround(true);
+});
+gBack.addEventListener("click", function(){ if(gi > 0){ gi--; renderGround(true); } });
 gTalk.addEventListener("click", function(){ goChat("Hice el ejercicio de anclaje y ahora me siento "); });
 renderGround();
 
