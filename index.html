@@ -220,8 +220,7 @@ body:has(#splash) dialog{visibility:hidden}
     <div class="log" id="log" role="log" aria-label="Conversación">
       <div class="empty" id="empty">
         <h1>¿Cómo llegas hoy?</h1>
-        <p>Elige lo que más se parece o cuéntalo con tus palabras. No hay prisa y no hay respuestas correctas.</p>
-        <div class="chips" id="chips"></div>
+        <p>Cuéntame en una sola oración cómo te sientes. No hay prisa y no hay respuestas correctas.</p>
       </div>
     </div>
     <div class="tail" id="tail" hidden>
@@ -425,24 +424,6 @@ const samplePromise = (async function(){
   }catch(e){}
   return CHAT_ENDPOINT ? remoteSample : null;
 })();
-
-/* ---------- chips ---------- */
-const CHIPS = [
-  ["Ansiedad","Ahora mismo siento ansiedad."],
-  ["Tristeza","Ahora mismo siento tristeza."],
-  ["Agotamiento","Me siento agotado por dentro."],
-  ["Rabia","Siento rabia y no sé qué hacer con ella."],
-  ["Soledad","Me siento solo."],
-  ["Agobio","Siento que todo me sobrepasa."],
-  ["Calma","Hoy me siento tranquilo y quiero conversar."],
-  ["No sé qué siento","No sé bien qué siento, pero algo no está bien."]
-];
-CHIPS.forEach(function(c){
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "chip"; b.textContent = c[0];
-  b.addEventListener("click", function(){ send(c[1]); });
-  $("chips").appendChild(b);
-});
 
 /* ---------- chat rendering ---------- */
 function nearBottom(){ return log.scrollHeight - log.scrollTop - log.clientHeight < 90; }
