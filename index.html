@@ -110,7 +110,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .dd-btn svg{width:18px;height:18px;flex:none;opacity:.7;transition:transform .2s ease}
 .dd-btn[aria-expanded="true"]{border-color:var(--glow-b,#E9A84E)}
 .dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.dd-list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;max-height:min(240px,40vh);overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.28);animation:panelIn .16s ease both;scrollbar-width:thin}
+.dd-pop{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.28);animation:panelIn .16s ease both}
+.dd-q{width:100%;min-height:40px;padding:0 12px;margin:0 0 6px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.97rem}
+.dd-q:focus{outline:none;border-color:var(--glow-b,#E9A84E)}
+.dd-q::placeholder{color:var(--muted)}
+.dd-list{margin:0;padding:0;list-style:none;max-height:min(200px,32vh);overflow-y:auto;scrollbar-width:thin}
+.dd-none{padding:10px 12px;color:var(--muted);font-size:.9rem}
 .dd-list li{padding:10px 12px;border-radius:9px;font-size:.97rem;cursor:pointer;outline:none}
 .dd-list li:hover,.dd-list li:focus{background:rgba(233,168,78,.14)}
 .dd-list li[aria-selected="true"]{color:var(--glow-b,#E9A84E);font-weight:600}
@@ -430,7 +435,8 @@ function paisSelectorHTML(){
   return '<div class="ctry"><span id="ctryLbl">País</span><div class="dd">'
     + '<button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ctryLbl ddBtn"><span>' + act + '</span>'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
-    + '<ul class="dd-list" id="ddList" role="listbox" aria-labelledby="ctryLbl" hidden>' + o + '</ul></div></div>';
+    + '<div class="dd-pop" id="ddPop" hidden><input type="text" class="dd-q" id="ddQ" placeholder="Escribe para buscar" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar país">'
+    + '<ul class="dd-list" id="ddList" role="listbox" aria-labelledby="ctryLbl">' + o + '<li class="dd-none" id="ddNone" hidden>Sin resultados</li></ul></div></div></div>';
 }
 function elegirPais(v){
   if(v && AYUDA[v]){ paisAyuda = v; try{ localStorage.setItem("remanso_country", v); }catch(e){} }
@@ -438,27 +444,51 @@ function elegirPais(v){
   paisElegido = true; renderAyuda(); const s = $("ddBtn"); if(s) s.focus();
 }
 function iniciarDesplegable(){
-  const btn = $("ddBtn"), list = $("ddList"); if(!btn || !list) return;
-  const items = function(){ return Array.prototype.slice.call(list.children); };
-  function abrir(){ list.hidden = false; btn.setAttribute("aria-expanded","true"); const s = list.querySelector('[aria-selected="true"]') || list.firstElementChild; if(s){ list.scrollTop = Math.max(0, s.offsetTop - 60); s.focus({preventScroll:true}); } }
-  function cerrar(foco){ list.hidden = true; btn.setAttribute("aria-expanded","false"); if(foco) btn.focus(); }
-  btn.addEventListener("click", function(){ list.hidden ? abrir() : cerrar(false); });
-  btn.addEventListener("keydown", function(e){ if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); abrir(); } });
-  list.addEventListener("click", function(e){ const li = e.target.closest("li"); if(li) elegirPais(li.getAttribute("data-v")); });
-  list.addEventListener("keydown", function(e){
-    const it = items(), i = it.indexOf(document.activeElement);
-    if(e.key === "ArrowDown"){ e.preventDefault(); (it[i+1] || it[0]).focus(); }
-    else if(e.key === "ArrowUp"){ e.preventDefault(); (it[i-1] || it[it.length-1]).focus(); }
-    else if(e.key === "Enter" || e.key === " "){ e.preventDefault(); if(i >= 0) elegirPais(it[i].getAttribute("data-v")); }
+  const btn = $("ddBtn"), pop = $("ddPop"), list = $("ddList"), q = $("ddQ"), none = $("ddNone"); if(!btn || !pop || !list || !q) return;
+  const sinTilde = function(s){ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim(); };
+  const visibles = function(){ return Array.prototype.filter.call(list.querySelectorAll("li[data-v]"), function(li){ return !li.hidden; }); };
+  function filtrar(){
+    const t = sinTilde(q.value); let n = 0;
+    Array.prototype.forEach.call(list.querySelectorAll("li[data-v]"), function(li){
+      const ok = !t || sinTilde(li.textContent).indexOf(t) !== -1; li.hidden = !ok; if(ok) n++;
+    });
+    none.hidden = n > 0; list.scrollTop = 0;
+  }
+  function abrir(texto){
+    pop.hidden = false; btn.setAttribute("aria-expanded","true"); q.value = texto || ""; filtrar();
+    const s = !texto && list.querySelector('[aria-selected="true"]'); if(s) list.scrollTop = Math.max(0, s.offsetTop - 60);
+    q.focus({preventScroll:true});
+  }
+  function cerrar(foco){ pop.hidden = true; btn.setAttribute("aria-expanded","false"); if(foco) btn.focus(); }
+  btn.addEventListener("click", function(){ pop.hidden ? abrir() : cerrar(false); });
+  btn.addEventListener("keydown", function(e){
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); abrir(); }
+    else if(e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== " "){ e.preventDefault(); abrir(e.key); }
+  });
+  q.addEventListener("input", filtrar);
+  q.addEventListener("keydown", function(e){
+    const v = visibles();
+    if(e.key === "ArrowDown"){ e.preventDefault(); if(v[0]) v[0].focus(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); if(v.length) v[v.length-1].focus(); }
+    else if(e.key === "Enter"){ e.preventDefault(); if(v[0]) elegirPais(v[0].getAttribute("data-v")); }
     else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); cerrar(true); }
     else if(e.key === "Tab"){ cerrar(false); }
   });
+  list.addEventListener("click", function(e){ const li = e.target.closest("li[data-v]"); if(li) elegirPais(li.getAttribute("data-v")); });
+  list.addEventListener("keydown", function(e){
+    const v = visibles(), i = v.indexOf(document.activeElement);
+    if(e.key === "ArrowDown"){ e.preventDefault(); (v[i+1] || v[0]).focus(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); if(i <= 0) q.focus(); else v[i-1].focus(); }
+    else if(e.key === "Enter" || e.key === " "){ e.preventDefault(); if(i >= 0) elegirPais(v[i].getAttribute("data-v")); }
+    else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); cerrar(true); }
+    else if(e.key === "Tab"){ cerrar(false); }
+    else if(e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){ q.focus(); }
+  });
   document.addEventListener("click", function cierra(e){
     if(!document.body.contains(btn)){ document.removeEventListener("click", cierra); return; }
-    if(!list.hidden && !btn.contains(e.target) && !list.contains(e.target)) cerrar(false);
+    if(!pop.hidden && !btn.contains(e.target) && !pop.contains(e.target)) cerrar(false);
   });
 }
-
 
 /* ---------- prompts ---------- */
 const RULES = [
