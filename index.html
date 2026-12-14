@@ -1706,14 +1706,15 @@ function renderItem(it){
   }
   /* iOS desplaza el contenedor al abrir el teclado y deja el encabezado fuera de la vista: se vuelve a poner arriba. */
   function reset(){ app.scrollTop = 0; app.scrollLeft = 0; window.scrollTo(0, 0); }
-  function sostener(){ const t0 = Date.now(); (function paso(){ reset(); fit(); if(Date.now() - t0 < 900) requestAnimationFrame(paso); })(); }
+  function abajo(){ const l = $("log"); if(l && document.body.classList.contains("typing")) l.scrollTop = l.scrollHeight; }
+  function sostener(){ const t0 = Date.now(); (function paso(){ reset(); fit(); abajo(); if(Date.now() - t0 < 900) requestAnimationFrame(paso); })(); }
   app.addEventListener("scroll", reset);
   document.addEventListener("focusin", function(e){ if(e.target && e.target.id === "box") document.body.classList.add("typing"); });
   document.addEventListener("focusout", function(e){ if(e.target && e.target.id === "box") document.body.classList.remove("typing"); });
   document.addEventListener("click", function(e){ const b = e.target.closest && e.target.closest(".dd-btn"); if(b) setTimeout(function(){ try{ b.scrollIntoView({ block:"start", behavior:"smooth" }); }catch(x){} }, 320); });
   document.addEventListener("focusin", sostener);
   document.addEventListener("focusout", function(){ setTimeout(function(){ reset(); fit(); }, 120); });
-  if(vv){ vv.addEventListener("resize", function(){ fit(); reset(); }); vv.addEventListener("scroll", function(){ reset(); fit(); }); }
+  if(vv){ vv.addEventListener("resize", function(){ fit(); reset(); abajo(); setTimeout(abajo, 250); }); vv.addEventListener("scroll", function(){ reset(); fit(); }); }
   window.addEventListener("resize", fit); window.addEventListener("scroll", function(){ if(window.scrollY) reset(); }); fit();
 })();
 /* ---------- datos ---------- */
