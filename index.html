@@ -104,6 +104,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .empty p{margin:0 0 20px;color:var(--muted);max-width:34rem}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .purpose{margin:0 0 8px;font-size:.84rem;font-weight:500;color:var(--muted);letter-spacing:.01em}
+.geo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 14px}
+.geo .small{color:var(--muted);font-size:.8rem;margin:0}
 .ctry{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.92rem;color:var(--muted,inherit)}
 .ctry select{flex:1;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit}
 .brand{min-width:0}
@@ -931,8 +933,25 @@ renderGround();
 /* ---------- dialogs ---------- */
 const crisisDlg = $("crisisDlg"), introDlg = $("introDlg");
 function openDialog(d){ try{ d.showModal(); }catch(e){ d.setAttribute("open",""); } }
+/* Solo si la persona toca el botón: pide la ubicación al navegador y la convierte en país con un servicio externo (BigDataCloud). Las coordenadas no se guardan. */
+function usarUbicacion(){
+  const st = $("geoMsg"), btn = $("geoBtn");
+  if(!navigator.geolocation){ st.textContent = "Tu navegador no permite usar la ubicación. Elige tu país en la lista."; return; }
+  btn.disabled = true; st.textContent = "Buscando tu ubicación…";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    const u = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + encodeURIComponent(pos.coords.latitude.toFixed(2)) + "&longitude=" + encodeURIComponent(pos.coords.longitude.toFixed(2)) + "&localityLanguage=es";
+    fetch(u).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      const c = j && j.countryCode ? String(j.countryCode).toUpperCase() : "";
+      if(c && AYUDA[c]){ paisAyuda = c; paisElegido = true; try{ localStorage.setItem("remanso_country", c); }catch(e){} renderAyuda(); }
+      else { btn.disabled = false; st.textContent = c ? "Detecté tu país, pero aún no tengo líneas verificadas para él. Mira findahelpline.com o llama al número de emergencias local." : "No pude saber tu país. Elígelo en la lista."; }
+    }).catch(function(){ btn.disabled = false; st.textContent = "No pude saber tu país. Elígelo en la lista."; });
+  }, function(){ btn.disabled = false; st.textContent = "No tengo permiso para ver tu ubicación. Elige tu país en la lista."; }, { timeout: 10000, maximumAge: 600000 });
+}
 function renderAyuda(){
-  $("crisisBody").innerHTML = paisSelectorHTML() + '<div class="crisis">' + crisisHTML() + '</div>';
+  $("crisisBody").innerHTML = paisSelectorHTML()
+    + '<div class="geo"><button class="link" id="geoBtn" type="button">Usar mi ubicación</button><span class="small" id="geoMsg" aria-live="polite">Solo se usa al tocar. Se envía una ubicación aproximada a un servicio externo para saber el país y no se guarda.</span></div>'
+    + '<div class="crisis">' + crisisHTML() + '</div>';
+  $("geoBtn").addEventListener("click", usarUbicacion);
   $("ctrySel").addEventListener("change", function(){
     const v = this.value;
     if(v && AYUDA[v]){ paisAyuda = v; paisElegido = true; try{ localStorage.setItem("remanso_country", v); }catch(e){} }
