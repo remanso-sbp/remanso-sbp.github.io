@@ -328,6 +328,9 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
 .st-bar i{display:block;height:100%;border-radius:6px;background:var(--primary)}
 .st-bar i.alt{opacity:.45}
 .st-note{max-width:34rem;margin:14px 0 0;font-size:.8125rem;color:var(--muted)}
+.data-banner{flex:none;display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:0 14px 8px;padding:10px 14px;border:0;border-radius:12px;background:#6FD6C9;color:#0B2326;font-weight:600;font-size:.875rem;line-height:1.35;text-align:left}
+.data-banner[hidden]{display:none}
+.data-banner svg{flex:none;width:20px;height:20px}
 .tab[aria-selected="true"]{transition:color .25s ease,border-color .25s ease}
 .panel:not([hidden]){animation:panelIn .32s ease both}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -347,6 +350,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     <div class="brand"><span class="mark" aria-hidden="true"></span>Remanso<span class="tagline">Tu acompañante emocional</span></div>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
+  <button class="data-banner" id="dataBanner" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg><span>Completa tus datos en el menú (nombre, ocupación y país) para que Remanso te ayude mejor.</span></button>
 
   <div class="tabwrap"><div class="tabs" role="tablist" aria-label="Secciones">
     <button class="tab" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" data-tab="chat">Conversar</button>
@@ -502,6 +506,13 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
   <p>Lo que escribes se envía un instante a una inteligencia artificial para que pueda responderte, y Remanso no lo guarda en ningún servidor. La conversación queda solo en este teléfono y puedes borrarla cuando quieras con <strong>Borrar y empezar de nuevo</strong>. Si compartes tu teléfono, otras personas podrían verla.</p>
   <p>Si estás en peligro o piensas en hacerte daño, abre el menú (las tres líneas, arriba a la derecha) y toca <strong>Ayuda urgente</strong>.</p>
   <div class="actions"><button class="btn" id="introOk" type="button">Entiendo</button></div>
+</dialog>
+
+<dialog id="tipDlg" aria-labelledby="tipTitle">
+  <h2 id="tipTitle">Antes de empezar</h2>
+  <p>Te recomendamos mucho completar tus datos en el menú, con tu nombre, tu ocupación y tu país. No es obligatorio, pero así Remanso puede darte respuestas más precisas y ayudarte mejor.</p>
+  <p class="small">Se guardan solo en este dispositivo. Puedes cambiarlos cuando quieras desde el menú, arriba a la derecha.</p>
+  <div class="actions"><button class="btn" id="tipOpen" type="button">Completar mis datos</button><button class="btn ghost" id="tipLater" type="button">Más tarde</button></div>
 </dialog>
 
 <script>
@@ -1489,6 +1500,9 @@ nameIn.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.prevent
 nameClear.addEventListener("click", function(){ nameIn.value = ""; guardarNombre(""); menuDlg.close(); });
 menuDlg.addEventListener("click", function(e){ if(e.target === menuDlg) menuDlg.close(); });
 aplicarNombre();
+function actualizarAviso(){ $("dataBanner").hidden = !!(userName && userJob && paisElegido); }
+$("dataBanner").addEventListener("click", function(){ $("menuBtn").click(); });
+menuDlg.addEventListener("close", actualizarAviso);
 /* ---------- ocupación ---------- */
 const JOBS = ["Estudiante de enseñanza media", "Estudiante universitario/a", "Estudiante de instituto o centro técnico", "Estudiante de posgrado", "Estudiante y trabajador/a", "Trabajador/a dependiente", "Trabajador/a independiente", "Emprendedor/a", "Dueño/a de un negocio", "Desempleado/a, buscando trabajo", "Dueño/a de casa", "Cuidador/a de familiares", "Jubilado/a", "Profesor/a o docente", "Académico/a o investigador/a", "Médico/a", "Enfermero/a o técnico/a en enfermería", "Psicólogo/a o terapeuta", "Odontólogo/a", "Kinesiólogo/a", "Nutricionista", "Farmacéutico/a", "Ingeniero/a", "Programador/a o desarrollador/a", "Diseñador/a", "Arquitecto/a", "Abogado/a", "Contador/a o auditor/a", "Economista o analista financiero/a", "Consultor/a", "Administrativo/a", "Secretario/a o asistente", "Gerente o jefe/a", "Recursos humanos", "Marketing o comunicaciones", "Periodista o comunicador/a", "Escritor/a o artista", "Músico/a", "Actor/actriz", "Fotógrafo/a o audiovisual", "Vendedor/a o comercial", "Cajero/a o reponedor/a", "Atención al cliente o call center", "Garzón/a o mesero/a", "Cocinero/a o chef", "Barista o bartender", "Peluquero/a o estilista", "Esteticista", "Deportista o entrenador/a", "Conductor/a o transportista", "Repartidor/a", "Piloto o tripulante", "Chofer de aplicación", "Obrero/a o construcción", "Electricista", "Gásfiter o plomero/a", "Mecánico/a", "Técnico/a", "Operario/a de fábrica", "Bodeguero/a o logística", "Agricultor/a o campo", "Pescador/a o pesca", "Minero/a", "Guardia de seguridad", "Carabinero/a o policía", "Militar", "Bombero/a", "Paramédico/a o rescatista", "Trabajador/a social", "Funcionario/a público/a", "Asesor/a del hogar", "Niñera o cuidador/a de niños", "Voluntario/a", "Religioso/a", "Científico/a", "Veterinario/a", "Freelancer", "Trabajo desde casa", "Cambiando de trabajo o carrera", "En licencia o con permiso", "Otro"];
 let userJob = "";
@@ -1555,11 +1569,21 @@ $("introOk").addEventListener("click", function(){
   try{ localStorage.setItem("remanso_intro_v2","1"); }catch(e){}
   introDlg.close();
   if(introDesdeMenu){ introDesdeMenu = false; openDialog(menuDlg); }
+  else mostrarTip();
 });
+function mostrarTip(){
+  let visto = false, pais = false;
+  try{ visto = localStorage.getItem("remanso_tip_v1") === "1"; pais = !!localStorage.getItem("remanso_country"); }catch(e){}
+  if(visto || userName || userJob || pais) return;
+  try{ localStorage.setItem("remanso_tip_v1","1"); }catch(e){}
+  openDialog($("tipDlg"));
+}
+$("tipLater").addEventListener("click", function(){ $("tipDlg").close(); });
+$("tipOpen").addEventListener("click", function(){ $("tipDlg").close(); $("menuBtn").click(); });
 (function(){
   let seen = false;
   try{ seen = localStorage.getItem("remanso_intro_v2") === "1"; }catch(e){}
-  if(!seen) openDialog(introDlg);
+  if(!seen) openDialog(introDlg); else mostrarTip();
 })();
 
 /* ---------- guardado en el dispositivo ---------- */
@@ -1769,6 +1793,8 @@ function renderStats(){
   list.appendChild(el("p", "st-h", "Para cualquier persona"));
   ST_GENERAL.forEach(function(it){ list.appendChild(card(it)); });
 }
+
+actualizarAviso();
 
 /* init */
 orb.style.transform = "scale(" + BASE + ")";
