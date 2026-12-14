@@ -246,17 +246,21 @@ body:has(#splash) dialog{visibility:hidden}
 .msg.bot:not(.summary)::before{display:none}
 .len-hint{margin:6px 6px 0;font-size:.8rem;color:var(--muted)}
 .msg.user{position:relative}
-.edit-btn{position:absolute;left:-36px;bottom:-2px;width:36px;height:36px;display:grid;place-items:center;background:none;border:none;color:var(--muted);opacity:.65;border-radius:50%}
-.edit-btn{display:none}
-.msg.user.show-edit .edit-btn{display:grid}
+.edit-tools{position:absolute;right:0;top:calc(100% + 2px);gap:2px}
+.edit-tools button{width:34px;height:34px;display:grid;place-items:center;background:none;border:none;color:var(--muted);border-radius:9px}
+@media (hover:hover){.edit-tools button:hover{background:rgba(127,127,127,.18);color:var(--ink)}}
+.edit-tools{display:none}
+.msg.user.show-edit .edit-tools{display:flex}
+.msg.user.show-edit{margin-bottom:34px}
 .msg.user{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .msg.user.editing,.edit-ta{-webkit-user-select:text;user-select:text}
-.edit-btn svg{width:16px;height:16px}
-.msg.user.no-edit .edit-btn,.busy .edit-btn,.msg.user.editing .edit-btn,.msg.user.editing .mt{display:none}
-.msg.user.editing{align-self:stretch;max-width:100%}
+.edit-tools svg{width:17px;height:17px}
+.msg.user.no-edit .edit-btn,.busy .edit-btn,.msg.user.editing .edit-tools,.msg.user.editing .mt{display:none}
+.msg.user.editing{align-self:stretch;max-width:100%;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
 .edit-ta{display:block;width:100%;min-height:44px;resize:none;border:none;outline:none;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.4;padding:0;margin:0}
-.edit-actions{display:flex;gap:14px;align-items:center;margin-top:8px}
-.edit-save{min-height:40px;padding:0 16px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:.9rem}
+.edit-actions{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:10px}
+.edit-cancel{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500;font-size:.9rem}
+.edit-save{min-height:36px;padding:0 16px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:.9rem}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -649,14 +653,24 @@ function toBottom(){ log.scrollTop = log.scrollHeight; }
 function append(el){ const nb = nearBottom(); log.appendChild(el); if(nb) toBottom(); return el; }
 
 const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const COPYI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const CHECKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 function addUser(text){
   const d = document.createElement("div");
   d.className = "msg user";
   const s = document.createElement("span"); s.className = "mt"; s.textContent = text; d.appendChild(s);
+  const tools = document.createElement("div"); tools.className = "edit-tools";
+  const c = document.createElement("button");
+  c.type = "button"; c.className = "copy-btn"; c.title = "Copiar"; c.setAttribute("aria-label", "Copiar mensaje"); c.innerHTML = COPYI;
+  c.addEventListener("click", function(){
+    const t = d.querySelector(".mt").textContent;
+    copyText(t, { textContent: "" });
+    c.innerHTML = CHECKI; setTimeout(function(){ c.innerHTML = COPYI; }, 1500);
+  });
   const b = document.createElement("button");
-  b.type = "button"; b.className = "edit-btn"; b.setAttribute("aria-label", "Editar mensaje"); b.innerHTML = PENCIL;
+  b.type = "button"; b.className = "edit-btn"; b.title = "Editar"; b.setAttribute("aria-label", "Editar mensaje"); b.innerHTML = PENCIL;
   b.addEventListener("click", function(){ startEdit(d); });
-  d.appendChild(b);
+  tools.appendChild(c); tools.appendChild(b); d.appendChild(tools);
   armarPulsacion(d);
   const nb = true; log.appendChild(d); if(nb) toBottom();
   return d;
@@ -668,7 +682,7 @@ function ocultarLapices(){
   Array.prototype.forEach.call(log.querySelectorAll(".msg.user.show-edit"), function(el){ el.classList.remove("show-edit"); });
 }
 function mostrarLapiz(d){
-  if(state.busy || d.classList.contains("editing") || d.classList.contains("no-edit")) return;
+  if(state.busy || d.classList.contains("editing")) return;
   ocultarLapices();
   d.classList.add("show-edit");
   try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
@@ -688,7 +702,7 @@ function armarPulsacion(d){
   d.addEventListener("contextmenu", function(e){ if(!d.classList.contains("editing")) e.preventDefault(); });
   d.addEventListener("keydown", function(e){
     if(e.target !== d || (e.key !== "Enter" && e.key !== " ")) return;
-    e.preventDefault(); mostrarLapiz(d); const b = d.querySelector(".edit-btn"); if(b && d.classList.contains("show-edit")) b.focus();
+    e.preventDefault(); mostrarLapiz(d); const b = d.querySelector(".edit-btn, .copy-btn"); if(b && d.classList.contains("show-edit")) b.focus();
   });
 }
 document.addEventListener("pointerdown", function(e){ if(!e.target.closest(".msg.user")) ocultarLapices(); });
@@ -708,13 +722,13 @@ function cancelEdit(d){
 function startEdit(d){
   if(state.busy || d.classList.contains("editing") || d.classList.contains("no-edit")) return;
   const old = d.querySelector(".mt").textContent;
-  d.classList.add("editing");
+  d.classList.add("editing"); d.classList.remove("show-edit");
   const ta = document.createElement("textarea");
   ta.className = "edit-ta"; ta.value = old; ta.maxLength = 6000; ta.setAttribute("aria-label", "Editar tu mensaje");
   const ac = document.createElement("div"); ac.className = "edit-actions";
-  const ok = document.createElement("button"); ok.type = "button"; ok.className = "edit-save"; ok.textContent = "Guardar y responder";
-  const no = document.createElement("button"); no.type = "button"; no.className = "link"; no.textContent = "Cancelar";
-  ac.appendChild(ok); ac.appendChild(no);
+  const ok = document.createElement("button"); ok.type = "button"; ok.className = "edit-save"; ok.textContent = "Guardar";
+  const no = document.createElement("button"); no.type = "button"; no.className = "edit-cancel"; no.textContent = "Cancelar";
+  ac.appendChild(no); ac.appendChild(ok);
   function fit(){ ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 200) + "px"; }
   ta.addEventListener("input", fit);
   ta.addEventListener("keydown", function(e){
