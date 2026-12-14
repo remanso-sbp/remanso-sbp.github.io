@@ -244,6 +244,7 @@ body:has(#splash) dialog{visibility:hidden}
 /* Burbuja de habla para las respuestas de Remanso */
 .msg.bot:not(.summary){align-self:flex-start;max-width:86%;padding:10px 14px;border-radius:18px 18px 18px 4px;background:var(--surface);border:1px solid var(--line)}
 .msg.bot:not(.summary)::before{display:none}
+.len-hint{margin:6px 6px 0;font-size:.8rem;color:var(--muted)}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -301,7 +302,6 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
     </div>
     <div class="fine">
       <span>Remanso es una IA y no reemplaza a un profesional de salud mental. Tu conversación se guarda solo en este dispositivo.</span>
-      <button class="link" id="aboutBtn" type="button">Cómo funciona</button>
     </div>
   </section>
 
@@ -379,6 +379,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
   <p class="small">Remanso lo usará para hablarte. Se guarda solo en este dispositivo, de forma automática.</p>
   <div class="actions"><button class="link" id="nameClear" type="button" hidden>Quitar mi nombre</button></div>
   <hr class="sep">
+  <button class="menu-item" id="aboutBtn" type="button">Cómo funciona</button>
   <button class="menu-item" id="termsBtn" type="button">Términos y condiciones</button>
 </dialog>
 
@@ -575,7 +576,7 @@ const SUMMARY_RULES = [
 ].join("\n");
 
 /* ---------- state & elements ---------- */
-const state = { turns: [], items: [], memory: "", gapNote: "", nudged: false, gen: 0, busy: false, ctl: null };
+const state = { turns: [], items: [], memory: "", gapNote: "", nudged: false, warnCtx: false, warnSave: false, gen: 0, busy: false, ctl: null };
 const log = $("log"), empty = $("empty"), box = $("box"), sendBtn = $("send"), stopBtn = $("stop");
 const tail = $("tail"), sumBtn = $("sumBtn"), resetBtn = $("resetBtn"), liveStatus = $("status");
 
@@ -780,7 +781,16 @@ async function send(text){
     state.nudged = true;
     addNotice("Llevas un buen rato conversando. Si puedes, haz una pausa y cuéntale a alguien cercano cómo estás: Remanso no reemplaza el apoyo de otras personas.");
   }
-  box.value = ""; resizeBox();
+  /* Avisos de límites: solo cuando ya se está cerca de ellos. */
+  if(!state.warnCtx && state.turns.length >= 17){
+    state.warnCtx = true;
+    addNotice("Esta conversación ya es larga. Remanso solo tiene presentes tus últimos mensajes y guarda lo anterior en notas resumidas, así que puede olvidar algunos detalles.");
+  }
+  if(!state.warnSave && state.items.length >= 180){
+    state.warnSave = true;
+    addNotice("Tu teléfono guarda como máximo los últimos 200 mensajes de esta conversación. Los más antiguos se irán borrando.");
+  }
+  box.value = ""; resizeBox(); lenHint.hidden = true;
   await respond();
 }
 
@@ -845,7 +855,7 @@ resetBtn.addEventListener("click", function(){
   clearTimeout(resetTimer); resetArmed = false; resetBtn.textContent = "Borrar y empezar de nuevo";
   if(state.ctl) state.ctl.abort();
   state.gen++;
-  state.turns = []; state.items = []; state.memory = ""; state.gapNote = ""; state.nudged = false;
+  state.turns = []; state.items = []; state.memory = ""; state.gapNote = ""; state.nudged = false; state.warnCtx = false; state.warnSave = false; state.warnCtx = false; state.warnSave = false;
   try{ localStorage.removeItem("remanso_v1"); }catch(e){}
   Array.prototype.slice.call(log.children).forEach(function(c){ if(c !== empty) c.remove(); });
   empty.hidden = false; log.scrollTop = 0;
@@ -858,7 +868,11 @@ function resizeBox(){
   box.style.height = "auto";
   box.style.height = Math.min(box.scrollHeight, 160) + "px";
 }
-box.addEventListener("input", resizeBox);
+const lenHint = document.createElement("p");
+lenHint.className = "len-hint"; lenHint.hidden = true; lenHint.setAttribute("role","status");
+lenHint.textContent = "Este mensaje es muy largo. Remanso leerá solo los primeros 6.000 caracteres.";
+document.querySelector("#panel-chat .composer").appendChild(lenHint);
+box.addEventListener("input", function(){ resizeBox(); lenHint.hidden = box.value.length < 5200; });
 box.addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.isComposing && !coarse && !e.shiftKey){
     e.preventDefault(); send(box.value);
@@ -1128,7 +1142,7 @@ aplicarNombre();
 $("termsBtn").addEventListener("click", function(){ menuDlg.close(); openDialog($("termsDlg")); requestAnimationFrame(function(){ $("termsDlg").scrollTop = 0; }); });
 $("termsClose").addEventListener("click", function(){ $("termsDlg").close(); });
 $("crisisClose").addEventListener("click", function(){ crisisDlg.close(); });
-$("aboutBtn").addEventListener("click", function(){ openDialog(introDlg); });
+$("aboutBtn").addEventListener("click", function(){ try{ menuDlg.close(); }catch(e){} openDialog(introDlg); });
 introDlg.addEventListener("cancel", function(e){ e.preventDefault(); });
 $("introOk").addEventListener("click", function(){
   try{ localStorage.setItem("remanso_intro_v2","1"); }catch(e){}
@@ -1157,7 +1171,7 @@ function save(){
     if(state.items.length > 200) state.items = state.items.slice(-200);
     localStorage.setItem(KEY, JSON.stringify({
       v: 1, turns: state.turns, items: state.items, memory: state.memory,
-      nudged: state.nudged, ts: Date.now()
+      nudged: state.nudged, warnCtx: state.warnCtx, warnSave: state.warnSave, ts: Date.now()
     }));
   }catch(e){
     if(persistOK){
@@ -1228,7 +1242,7 @@ function renderItem(it){
   state.turns = Array.isArray(d.turns) ? d.turns : [];
   state.items = d.items;
   state.memory = typeof d.memory === "string" ? d.memory : "";
-  state.nudged = !!d.nudged;
+  state.nudged = !!d.nudged; state.warnCtx = !!d.warnCtx; state.warnSave = !!d.warnSave;
   empty.hidden = true;
   state.items.forEach(renderItem);
   const gap = Date.now() - (d.ts || Date.now());
