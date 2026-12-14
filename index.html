@@ -261,6 +261,7 @@ body:has(#splash) dialog{visibility:hidden}
 .edit-actions{display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-top:10px}
 .edit-cancel{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500;font-size:.9rem}
 .edit-save{min-height:36px;padding:0 16px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:.9rem}
+.stage[hidden]{display:none}
 /* Efectos sutiles */
 button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
@@ -354,7 +355,7 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
         </div>
       </div>
     </div>
-    <div class="stage" aria-hidden="true">
+    <div class="stage" id="stage" aria-hidden="true" hidden>
       <div class="orb" id="orb"></div>
       <div class="orb-label" id="orbLabel">Listo</div>
     </div>
@@ -1159,10 +1160,10 @@ function showPlan(){
   $("planNote").textContent = notes.join(" ");
   planTitle();
   $("quiz").hidden = true; $("plan").hidden = false;
-  planReady = true; bStart.hidden = false; bStart.textContent = "Empezar";
+  planReady = true; $("stage").hidden = false; bStart.hidden = false; bStart.textContent = "Empezar";
 }
 function redoQuiz(){
-  qi = 0; answers = []; planReady = false;
+  qi = 0; answers = []; planReady = false; $("stage").hidden = true;
   bStart.hidden = true; bTalk.hidden = true; bStatus.textContent = "";
   $("manual").hidden = true; $("planManual").setAttribute("aria-expanded", "false");
   $("plan").hidden = true; $("quiz").hidden = false;
