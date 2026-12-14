@@ -104,10 +104,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .empty p{margin:0 0 20px;color:var(--muted);max-width:34rem}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .purpose{margin:0 0 8px;font-size:.84rem;font-weight:500;color:var(--muted);letter-spacing:.01em}
+.ctry{align-items:center}
+.dd{position:relative;flex:1}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;text-align:left}
+.dd-btn svg{width:18px;height:18px;flex:none;opacity:.7;transition:transform .2s ease}
+.dd-btn[aria-expanded="true"]{border-color:var(--glow-b,#E9A84E)}
+.dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dd-list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;max-height:min(240px,40vh);overflow-y:auto;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.28);animation:panelIn .16s ease both;scrollbar-width:thin}
+.dd-list li{padding:10px 12px;border-radius:9px;font-size:.97rem;cursor:pointer;outline:none}
+.dd-list li:hover,.dd-list li:focus{background:rgba(233,168,78,.14)}
+.dd-list li[aria-selected="true"]{color:var(--glow-b,#E9A84E);font-weight:600}
 .geo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 14px}
 .geo .small{color:var(--muted);font-size:.8rem;margin:0}
 .ctry{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.92rem;color:var(--muted,inherit)}
-.ctry select{flex:1;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit}
 .brand{min-width:0}
 .brand .tagline{font-family:Figtree,system-ui,sans-serif;font-size:.72rem;font-weight:400;letter-spacing:0;line-height:1.2;max-width:6.2rem;opacity:.72}
 @media (max-width:370px){.brand .tagline{font-size:.66rem;max-width:4.8rem}.help-btn{padding:0 12px}}
@@ -415,10 +424,41 @@ function crisisHTML(){
   return html;
 }
 function paisSelectorHTML(){
-  let o = '<option value=""' + (paisAyuda ? '' : ' selected') + '>Otro país o no lo sé</option>';
-  AYUDA_ORDEN.forEach(function(k){ o += '<option value="' + k + '"' + (k === paisAyuda ? ' selected' : '') + '>' + AYUDA[k].n + '</option>'; });
-  return '<label class="ctry">País <select id="ctrySel" aria-label="País para mostrar los números de ayuda">' + o + '</select></label>';
+  const act = paisAyuda && AYUDA[paisAyuda] ? AYUDA[paisAyuda].n : "Otro país o no lo sé";
+  let o = '<li role="option" tabindex="-1" data-v=""' + (paisAyuda ? '' : ' aria-selected="true"') + '>Otro país o no lo sé</li>';
+  AYUDA_ORDEN.forEach(function(k){ o += '<li role="option" tabindex="-1" data-v="' + k + '"' + (k === paisAyuda ? ' aria-selected="true"' : '') + '>' + AYUDA[k].n + '</li>'; });
+  return '<div class="ctry"><span id="ctryLbl">País</span><div class="dd">'
+    + '<button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ctryLbl ddBtn"><span>' + act + '</span>'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+    + '<ul class="dd-list" id="ddList" role="listbox" aria-labelledby="ctryLbl" hidden>' + o + '</ul></div></div>';
 }
+function elegirPais(v){
+  if(v && AYUDA[v]){ paisAyuda = v; try{ localStorage.setItem("remanso_country", v); }catch(e){} }
+  else { paisAyuda = null; try{ localStorage.removeItem("remanso_country"); }catch(e){} }
+  paisElegido = true; renderAyuda(); const s = $("ddBtn"); if(s) s.focus();
+}
+function iniciarDesplegable(){
+  const btn = $("ddBtn"), list = $("ddList"); if(!btn || !list) return;
+  const items = function(){ return Array.prototype.slice.call(list.children); };
+  function abrir(){ list.hidden = false; btn.setAttribute("aria-expanded","true"); const s = list.querySelector('[aria-selected="true"]') || list.firstElementChild; if(s){ list.scrollTop = Math.max(0, s.offsetTop - 60); s.focus({preventScroll:true}); } }
+  function cerrar(foco){ list.hidden = true; btn.setAttribute("aria-expanded","false"); if(foco) btn.focus(); }
+  btn.addEventListener("click", function(){ list.hidden ? abrir() : cerrar(false); });
+  btn.addEventListener("keydown", function(e){ if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); abrir(); } });
+  list.addEventListener("click", function(e){ const li = e.target.closest("li"); if(li) elegirPais(li.getAttribute("data-v")); });
+  list.addEventListener("keydown", function(e){
+    const it = items(), i = it.indexOf(document.activeElement);
+    if(e.key === "ArrowDown"){ e.preventDefault(); (it[i+1] || it[0]).focus(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); (it[i-1] || it[it.length-1]).focus(); }
+    else if(e.key === "Enter" || e.key === " "){ e.preventDefault(); if(i >= 0) elegirPais(it[i].getAttribute("data-v")); }
+    else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); cerrar(true); }
+    else if(e.key === "Tab"){ cerrar(false); }
+  });
+  document.addEventListener("click", function cierra(e){
+    if(!document.body.contains(btn)){ document.removeEventListener("click", cierra); return; }
+    if(!list.hidden && !btn.contains(e.target) && !list.contains(e.target)) cerrar(false);
+  });
+}
+
 
 /* ---------- prompts ---------- */
 const RULES = [
@@ -961,12 +1001,7 @@ function renderAyuda(){
     + '<div class="geo"><button class="link" id="geoBtn" type="button">Usar mi ubicación</button><span class="small" id="geoMsg" aria-live="polite">Solo se usa al tocar. Se envía una ubicación aproximada a un servicio externo para saber el país y no se guarda.</span></div>'
     + '<div class="crisis">' + crisisHTML() + '</div>';
   $("geoBtn").addEventListener("click", usarUbicacion);
-  $("ctrySel").addEventListener("change", function(){
-    const v = this.value;
-    if(v && AYUDA[v]){ paisAyuda = v; paisElegido = true; try{ localStorage.setItem("remanso_country", v); }catch(e){} }
-    else { paisAyuda = null; paisElegido = true; try{ localStorage.removeItem("remanso_country"); }catch(e){} }
-    renderAyuda(); const s = $("ctrySel"); if(s) s.focus();
-  });
+  iniciarDesplegable();
 }
 $("helpBtn").addEventListener("click", function(){
   renderAyuda();
