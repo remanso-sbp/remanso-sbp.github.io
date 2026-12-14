@@ -1,4 +1,4 @@
-const VERSION = "remanso-v47";
+const VERSION = "remanso-v48";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon.svg", "./favicon-32.png"];
 
 /* Al instalar, se baja todo saltándose la caché del navegador, para no guardar una copia vieja. */
