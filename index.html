@@ -232,7 +232,7 @@ body:has(#splash) dialog{visibility:hidden}
 #nameIn{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px;margin-bottom:10px}
 #nameIn:focus{outline:none;border-color:var(--glow-b,#E9A84E)}
 #menuDlg .actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.credit{flex:none;text-align:center;padding:4px 18px calc(8px + env(safe-area-inset-bottom,0px));font-size:.75rem;color:var(--muted)}
+.credit{flex:none;text-align:center;padding:4px 18px 8px;font-size:.75rem;color:var(--muted)}
 .credit a{color:#6FD6C9;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 /* Tipografía del chat parecida a WhatsApp e Instagram: la del propio sistema */
 .msg,.msg.bot,textarea#box{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -1563,12 +1563,19 @@ function renderItem(it){
 
 /* El teclado del teléfono: la app se ajusta al espacio visible para que el cuadro de escribir quede a la vista. */
 (function(){
-  const vv = window.visualViewport, app = $("app"); if(!vv) return;
+  const vv = window.visualViewport, app = $("app");
+  let inst = false;
+  try{ inst = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }catch(e){}
   function fit(){
-    if(vv.height < window.innerHeight - 120){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
+    const portrait = innerHeight >= innerWidth;
+    /* Ya instalada en el teléfono, a veces el navegador mide la pantalla más corta de lo que es: se usa el alto real. */
+    const base = (inst && portrait) ? Math.max(innerHeight, screen.width, screen.height) : innerHeight;
+    if(vv && vv.height < base - 220){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
+    else if(base > innerHeight + 2){ app.style.top = ""; app.style.bottom = "auto"; app.style.height = base + "px"; }
     else{ app.style.bottom = ""; app.style.top = ""; app.style.height = ""; }
   }
-  vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit();
+  if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  window.addEventListener("resize", fit); fit();
 })();
 /* init */
 orb.style.transform = "scale(" + BASE + ")";
