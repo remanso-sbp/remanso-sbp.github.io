@@ -173,7 +173,7 @@ textarea#box::placeholder{color:var(--muted)}
 .tool h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:1.875rem;line-height:1.15;margin:0 0 8px}
 .tool p.lead{margin:0 0 18px;color:var(--muted);max-width:34rem}
 .stage{position:relative;width:min(280px,78vw);aspect-ratio:1;margin:16px auto 8px;display:grid;place-items:center}
-.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 80px 24px var(--halo);transform:scale(.62);transition-property:transform;transition-timing-function:ease-in-out}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--glow-a),var(--glow-b));box-shadow:0 0 80px 24px var(--halo);transform:scale(.5);transition-property:transform;transition-timing-function:ease-in-out}
 .orb-label{position:relative;text-align:center;padding:0 16%;line-height:1.15;font-family:Newsreader,Georgia,serif;font-size:1.75rem;color:var(--orb-ink);font-weight:500}
 .center{text-align:center}
 .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 12px}
@@ -262,6 +262,8 @@ body:has(#splash) dialog{visibility:hidden}
 .edit-cancel{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500;font-size:.9rem}
 .edit-save{min-height:36px;padding:0 16px;border-radius:999px;border:none;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:.9rem}
 .stage[hidden]{display:none}
+#breathStart{display:none!important}
+.stage{cursor:pointer}
 .step-text{font-size:1.375rem}
 .g-inputs{display:grid;gap:10px;margin:16px 0 4px;max-width:28rem}
 .g-in{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
@@ -379,9 +381,9 @@ button:not(:disabled):active,.lines a:active{transform:scale(.97)}
         </div>
       </div>
     </div>
-    <div class="stage" id="stage" aria-hidden="true" hidden>
+    <div class="stage" id="stage" hidden>
       <div class="orb" id="orb"></div>
-      <div class="orb-label" id="orbLabel">Listo</div>
+      <div class="orb-label" id="orbLabel">Empezar</div>
     </div>
     <p class="status center" id="breathStatus" aria-live="polite"></p>
     <div class="actions" style="justify-content:center">
@@ -1059,7 +1061,7 @@ function goChat(prefill){
 const orb = $("orb"), orbLabel = $("orbLabel"), bStatus = $("breathStatus");
 const bStart = $("breathStart"), bStop = $("breathStop"), bTalk = $("breathTalk");
 let breathRun = 0, breathTimer = null;
-const BASE = 0.62, FULL = 1;
+const BASE = 0.5, FULL = 1;
 
 function phase(id, label, secs, scale){
   return new Promise(function(res){
@@ -1107,7 +1109,7 @@ async function startBreath(){
   }
   if(breathRun !== id) return;
   breathRun++;
-  orbLabel.textContent = "Listo";
+  orbLabel.textContent = "Repetir";
   bStatus.textContent = "Nota cómo se siente tu cuerpo ahora.";
   bStart.textContent = "Repetir"; bStart.hidden = false; bStop.hidden = true; bTalk.hidden = false;
   setOpts(false);
@@ -1117,13 +1119,18 @@ function stopBreath(silent){
   breathRun++; clearTimeout(breathTimer);
   orb.style.transitionDuration = reduce ? "0s" : "1.2s";
   orb.style.transform = "scale(" + BASE + ")";
-  orbLabel.textContent = "Listo";
+  orbLabel.textContent = "Empezar";
   bStart.hidden = !planReady; bStop.hidden = true;
   setOpts(false);
   $("setup").hidden = false;
   if(silent) { bStatus.textContent = ""; bTalk.hidden = true; }
 }
 bStart.addEventListener("click", startBreath);
+const stageEl = $("stage");
+stageEl.setAttribute("role", "button"); stageEl.setAttribute("tabindex", "0"); stageEl.setAttribute("aria-label", "Empezar la respiración");
+function stageGo(){ if(planReady && bStop.hidden) startBreath(); }
+stageEl.addEventListener("click", stageGo);
+stageEl.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); stageGo(); } });
 bStop.addEventListener("click", function(){ stopBreath(true); bStart.textContent = "Empezar"; });
 bTalk.addEventListener("click", function(){ goChat("Hice el ejercicio de respiración y ahora me siento "); });
 
