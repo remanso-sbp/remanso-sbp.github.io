@@ -225,6 +225,8 @@ body:has(#splash) dialog{visibility:hidden}
 .sep{border:0;border-top:1px solid var(--line);margin:18px 0 6px}
 #jobQ{font-size:16px}
 #menuDlg .dd{margin:0 0 4px}
+html.kb dialog{top:calc(var(--vvt,0px) + 8px);bottom:auto;max-height:calc(var(--vvh,100%) - 16px)}
+html.kb #menuDlg{top:var(--vvt,0px);height:var(--vvh,100%);max-height:var(--vvh,100%);padding-bottom:16px}
 #menuDlg .ctry{display:block;margin:18px 0 0}
 #menuDlg .ctry .fld{display:block;margin:0 0 6px}
 #menuDlg .geo{margin:8px 0 0}
@@ -1690,6 +1692,9 @@ function renderItem(it){
 (function(){
   const vv = window.visualViewport, app = $("app");
   function fit(){
+    const kb = !!(vv && vv.height < innerHeight - 120), r = document.documentElement;
+    r.classList.toggle("kb", kb);
+    if(kb){ r.style.setProperty("--vvh", vv.height + "px"); r.style.setProperty("--vvt", vv.offsetTop + "px"); }
     if(vv && vv.height < innerHeight - 120){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
     else{ app.style.bottom = ""; app.style.top = ""; app.style.height = ""; }
   }
@@ -1697,6 +1702,7 @@ function renderItem(it){
   function reset(){ app.scrollTop = 0; app.scrollLeft = 0; window.scrollTo(0, 0); }
   function sostener(){ const t0 = Date.now(); (function paso(){ reset(); fit(); if(Date.now() - t0 < 900) requestAnimationFrame(paso); })(); }
   app.addEventListener("scroll", reset);
+  document.addEventListener("click", function(e){ const b = e.target.closest && e.target.closest(".dd-btn"); if(b) setTimeout(function(){ try{ b.scrollIntoView({ block:"start", behavior:"smooth" }); }catch(x){} }, 320); });
   document.addEventListener("focusin", sostener);
   document.addEventListener("focusout", function(){ setTimeout(function(){ reset(); fit(); }, 120); });
   if(vv){ vv.addEventListener("resize", function(){ fit(); reset(); }); vv.addEventListener("scroll", function(){ reset(); fit(); }); }
