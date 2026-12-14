@@ -203,6 +203,15 @@ dialog .crisis{background:transparent;padding:0;max-width:none}
 body:has(#splash) dialog{visibility:hidden}
 @keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){#splash .sp-orb{animation:none}#splash{transition:none}}
+/* Efectos sutiles */
+button,.tab,.chip,.q-opts button,.help-btn,.round,.link,.lines a{transition:transform .15s ease,background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+@media (hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}.tab:hover{color:var(--ink)}.lines a:hover{background:rgba(127,127,127,.08)}}
+button:not(:disabled):active,.lines a:active{transform:scale(.97)}
+.tab{position:relative}
+.tab[aria-selected="true"]{transition:color .25s ease,border-color .25s ease}
+.panel:not([hidden]){animation:panelIn .32s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel:not([hidden]){animation:none}button:not(:disabled):active,.lines a:active{transform:none}}
 </style>
 </head>
 <body>
