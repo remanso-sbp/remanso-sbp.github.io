@@ -1629,14 +1629,8 @@ function renderItem(it){
 /* El teclado del teléfono: la app se ajusta al espacio visible para que el cuadro de escribir quede a la vista. */
 (function(){
   const vv = window.visualViewport, app = $("app");
-  let inst = false;
-  try{ inst = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; }catch(e){}
   function fit(){
-    const portrait = innerHeight >= innerWidth;
-    /* Ya instalada en el teléfono, a veces el navegador mide la pantalla más corta de lo que es: se usa el alto real. */
-    const base = (inst && portrait) ? Math.max(innerHeight, screen.width, screen.height) : innerHeight;
-    if(vv && vv.height < base - 220){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
-    else if(base > innerHeight + 2){ app.style.top = ""; app.style.bottom = "auto"; app.style.height = base + "px"; }
+    if(vv && vv.height < innerHeight - 120){ app.style.bottom = "auto"; app.style.top = vv.offsetTop + "px"; app.style.height = vv.height + "px"; }
     else{ app.style.bottom = ""; app.style.top = ""; app.style.height = ""; }
   }
   if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
