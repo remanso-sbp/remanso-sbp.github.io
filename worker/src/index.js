@@ -4,7 +4,7 @@ const DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 // Las instrucciones viven aquí, no en el navegador: así este endpoint solo sirve para Remanso.
 const MODES = {
-  chat:    { system: RULES,         maxTokens: 700, temperature: 0.7, maxMessages: 20, maxChars: 6000 },
+  chat:    { system: RULES,         maxTokens: 1200, temperature: 0.7, maxMessages: 20, maxChars: 6000 },
   summary: { system: SUMMARY_RULES, maxTokens: 650, temperature: 0.5, maxMessages: 1,  maxChars: 20000 },
   memory:  { system: MEMORY_RULES,  maxTokens: 400, temperature: 0.2, maxMessages: 1,  maxChars: 20000 },
 };
@@ -75,11 +75,11 @@ export default {
     );
 
     try {
-      const out = await env.AI.run(env.MODEL || DEFAULT_MODEL, {
-        messages,
-        max_tokens: cfg.maxTokens,
-        temperature: cfg.temperature,
-      });
+      const model = env.MODEL || DEFAULT_MODEL;
+      const params = { messages, max_tokens: cfg.maxTokens, temperature: cfg.temperature };
+      // Gemma 4 razona antes de responder; se desactiva para que conteste directo y rápido.
+      if (/gemma-4/.test(model)) params.chat_template_kwargs = { enable_thinking: false };
+      const out = await env.AI.run(model, params);
       const text = extractText(out);
       if (!text) return reply({ code: "empty_completion" }, 502, cors);
       return reply({ text }, 200, cors);
